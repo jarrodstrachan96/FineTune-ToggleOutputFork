@@ -10,6 +10,10 @@ final class UpdateManager: NSObject, ObservableObject {
 
     @Published var canCheckForUpdates = false
 
+    /// Custom local build: Sparkle never starts, so an official release can't
+    /// replace this build (no automatic or manual update checks).
+    static let updatesDisabledForCustomBuild = true
+
     override init() {
         // Create the updater controller without auto-starting (prevents popup on launch)
         updaterController = SPUStandardUpdaterController(
@@ -18,6 +22,8 @@ final class UpdateManager: NSObject, ObservableObject {
             userDriverDelegate: nil
         )
         super.init()
+
+        guard !Self.updatesDisabledForCustomBuild else { return }
 
         // Start updater to enable manual checks, but don't trigger auto-check UI
         try? updaterController.updater.start()
@@ -30,6 +36,7 @@ final class UpdateManager: NSObject, ObservableObject {
 
     /// Check for updates manually
     func checkForUpdates() {
+        guard !Self.updatesDisabledForCustomBuild else { return }
         updaterController.checkForUpdates(nil)
     }
 

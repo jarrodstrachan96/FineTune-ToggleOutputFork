@@ -26,6 +26,14 @@ struct UpdatesTab: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 SettingsSection("Software Updates") {
+                    if UpdateManager.updatesDisabledForCustomBuild {
+                        SettingsRow(
+                            "Updates are off",
+                            description: "This is a custom build with the Toggle Output Device shortcut. FineTune will not check for or install updates, so an official release cannot replace it."
+                        ) {
+                            EmptyView()
+                        }
+                    } else {
                     SettingsRow(
                         "Automatic updates",
                         description: "Check for new versions automatically"
@@ -45,6 +53,7 @@ struct UpdatesTab: View {
                         }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
+                    }
                     }
                 }
             }
