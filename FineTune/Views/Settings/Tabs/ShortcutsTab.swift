@@ -114,6 +114,7 @@ struct ShortcutsTab: View {
         case .targetAppVolumeUp: "Raise volume for the app playing audio"
         case .targetAppVolumeDown: "Lower volume for the app playing audio"
         case .targetAppMuteToggle: "Mute or unmute the app playing audio"
+        case .toggleOutputDevice: "Switch the Mac's output to the next device marked with the toggle icon in the FineTune menu"
         }
     }
 }

@@ -133,6 +133,9 @@ final class SettingsManager {
         var hiddenOutputDeviceUIDs: Set<String> = []
         var hiddenInputDeviceUIDs: Set<String> = []
 
+        // Output devices the "Toggle Output Device" hotkey cycles between
+        var outputToggleDeviceUIDs: Set<String> = []
+
         // Per-device AutoEQ headphone correction
         var deviceAutoEQ: [String: AutoEQSelection] = [:]  // deviceUID → selection
         var favoriteAutoEQProfiles: Set<String> = []  // profile IDs
@@ -184,6 +187,7 @@ final class SettingsManager {
             inputDevicePriority = try c.decodeIfPresent([String].self, forKey: .inputDevicePriority) ?? []
             hiddenOutputDeviceUIDs = try c.decodeIfPresent(Set<String>.self, forKey: .hiddenOutputDeviceUIDs) ?? []
             hiddenInputDeviceUIDs = try c.decodeIfPresent(Set<String>.self, forKey: .hiddenInputDeviceUIDs) ?? []
+            outputToggleDeviceUIDs = try c.decodeIfPresent(Set<String>.self, forKey: .outputToggleDeviceUIDs) ?? []
             deviceAutoEQ = try c.decodeIfPresent([String: AutoEQSelection].self, forKey: .deviceAutoEQ) ?? [:]
             favoriteAutoEQProfiles = try c.decodeIfPresent(Set<String>.self, forKey: .favoriteAutoEQProfiles) ?? []
             autoEQPreampEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoEQPreampEnabled) ?? true
@@ -538,6 +542,28 @@ final class SettingsManager {
         scheduleSave()
     }
 
+    // MARK: - Output Toggle Devices
+
+    /// Output devices the "Toggle Output Device" hotkey cycles between.
+    var outputToggleDeviceUIDs: Set<String> {
+        settings.outputToggleDeviceUIDs
+    }
+
+    /// Returns true if the output device is in the "Toggle Output Device" list.
+    func isInOutputToggle(_ uid: String) -> Bool {
+        settings.outputToggleDeviceUIDs.contains(uid)
+    }
+
+    /// Adds the output device to, or removes it from, the "Toggle Output Device" list.
+    func toggleOutputToggleMembership(uid: String) {
+        if settings.outputToggleDeviceUIDs.contains(uid) {
+            settings.outputToggleDeviceUIDs.remove(uid)
+        } else {
+            settings.outputToggleDeviceUIDs.insert(uid)
+        }
+        scheduleSave()
+    }
+
     /// Hides an input device from the main view. Has no effect when the device is the current default.
     func hideInputDevice(uid: String) {
         settings.hiddenInputDeviceUIDs.insert(uid)
@@ -856,6 +882,7 @@ final class SettingsManager {
         settings.inputDevicePriority.removeAll()
         settings.hiddenOutputDeviceUIDs.removeAll()
         settings.hiddenInputDeviceUIDs.removeAll()
+        settings.outputToggleDeviceUIDs.removeAll()
         settings.autoEQPreampEnabled = true
         settings.deviceAutoEQ.removeAll()
         settings.favoriteAutoEQProfiles.removeAll()

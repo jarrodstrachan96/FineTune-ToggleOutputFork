@@ -43,6 +43,10 @@ struct DeviceRow: View {
     let onAutoEQPreampToggle: (() -> Void)?
     let isFocused: Bool
     let iconOverrideSymbol: String?
+    /// Whether the device is in the "Toggle Output Device" hotkey's list.
+    let isInOutputToggle: Bool
+    /// Adds/removes the device from that list. Nil hides the toggle icon.
+    let onOutputToggleMembership: (() -> Void)?
 
     @State private var sliderValue: Double
     @State private var isEditing = false
@@ -94,7 +98,9 @@ struct DeviceRow: View {
         autoEQPreampEnabled: Bool = true,
         onAutoEQPreampToggle: (() -> Void)? = nil,
         isFocused: Bool = false,
-        iconOverrideSymbol: String? = nil
+        iconOverrideSymbol: String? = nil,
+        isInOutputToggle: Bool = false,
+        onOutputToggleMembership: (() -> Void)? = nil
     ) {
         self.device = device
         self.isDefault = isDefault
@@ -118,6 +124,8 @@ struct DeviceRow: View {
         self.onAutoEQPreampToggle = onAutoEQPreampToggle
         self.isFocused = isFocused
         self.iconOverrideSymbol = iconOverrideSymbol
+        self.isInOutputToggle = isInOutputToggle
+        self.onOutputToggleMembership = onOutputToggleMembership
         self._sliderValue = State(initialValue: Self.volumeToSlider(volume, backend: volumeBackend))
     }
 
@@ -187,6 +195,11 @@ struct DeviceRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+
+            // Include/remove from the "Toggle Output Device" hotkey
+            if let onOutputToggleMembership {
+                OutputToggleButton(isIncluded: isInOutputToggle, action: onOutputToggleMembership)
+            }
 
             // Mute button
             MuteButton(isMuted: showMutedIcon, levelFraction: sliderValue) {

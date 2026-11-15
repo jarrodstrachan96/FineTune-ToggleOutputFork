@@ -52,6 +52,7 @@ final class ShortcutsRegistry {
     private let resolver: any TargetAppResolving
     private let audioEngine: any AudioEngineDispatching
     private let hud: any PerAppHUDPresenting
+    private let outputToggler: (any OutputDeviceToggling)?
     private var didStart = false
 
     /// Software-emulated key-repeat timing. Carbon hot keys don't auto-repeat,
@@ -66,13 +67,15 @@ final class ShortcutsRegistry {
         popupController: any MenuBarPopupControlling,
         resolver: any TargetAppResolving,
         audioEngine: any AudioEngineDispatching,
-        hud: any PerAppHUDPresenting
+        hud: any PerAppHUDPresenting,
+        outputToggler: (any OutputDeviceToggling)? = nil
     ) {
         self.settings = settings
         self.popupController = popupController
         self.resolver = resolver
         self.audioEngine = audioEngine
         self.hud = hud
+        self.outputToggler = outputToggler
     }
 
     /// Stable `KeyboardShortcuts.Name` per action. The raw string is part of
@@ -93,6 +96,8 @@ final class ShortcutsRegistry {
             adjustTargetVolume(direction: -1)
         case .targetAppMuteToggle:
             toggleTargetMute()
+        case .toggleOutputDevice:
+            outputToggler?.toggleOutputDevice()
         }
     }
 
@@ -229,6 +234,7 @@ final class ShortcutsRegistry {
         case .targetAppVolumeUp: "frontmost-app-volume-up"
         case .targetAppVolumeDown: "frontmost-app-volume-down"
         case .targetAppMuteToggle: "frontmost-app-mute-toggle"
+        case .toggleOutputDevice: "toggle-output-device"
         }
     }
 }
