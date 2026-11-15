@@ -217,7 +217,7 @@ struct FineTuneApp: App {
             resolver: resolver,
             audioEngine: engine,
             hud: hud,
-            outputToggler: OutputDeviceToggler(audioEngine: engine, hud: hud)
+            outputToggler: OutputDeviceToggler(audioEngine: engine, hud: OutputToggleHUD())
         )
         _menuBarPopupController = State(initialValue: popupController)
         _shortcutsRegistry = State(initialValue: registry)

@@ -23,9 +23,9 @@ final class OutputDeviceToggler: OutputDeviceToggling {
     )
 
     private let audioEngine: AudioEngine
-    private let hud: HUDWindowController
+    private let hud: OutputToggleHUD
 
-    init(audioEngine: AudioEngine, hud: HUDWindowController) {
+    init(audioEngine: AudioEngine, hud: OutputToggleHUD) {
         self.audioEngine = audioEngine
         self.hud = hud
     }
@@ -39,7 +39,7 @@ final class OutputDeviceToggler: OutputDeviceToggling {
             in: candidates,
             currentID: audioEngine.deviceVolumeMonitor.defaultDeviceID
         ) else {
-            hud.showOutputToggleNeedsDevicesHUD()
+            hud.showNeedsDevices()
             return
         }
 
@@ -48,12 +48,17 @@ final class OutputDeviceToggler: OutputDeviceToggling {
             return
         }
 
-        let icon = DeviceIconResolver.displayIcon(
-            overrideSymbol: settings.getDeviceIconOverride(for: next.uid),
-            automatic: next.icon,
-            deviceName: next.name
-        )
-        hud.showOutputDeviceHUD(deviceName: next.name, icon: icon)
+        hud.showSwitched(to: next.name, symbol: Self.symbol(for: next, settings: settings))
+    }
+
+    /// The device's SF Symbol: the user's icon override if it resolves, else
+    /// the symbol FineTune suggests from the device's name and transport.
+    private static func symbol(for device: AudioDevice, settings: SettingsManager) -> String {
+        if let override = settings.getDeviceIconOverride(for: device.uid),
+           NSImage(systemSymbolName: override, accessibilityDescription: nil) != nil {
+            return override
+        }
+        return device.id.suggestedIconSymbol()
     }
 
     /// The device after `currentID` in `candidates`, wrapping round; the first

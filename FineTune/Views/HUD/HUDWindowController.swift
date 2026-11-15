@@ -180,24 +180,6 @@ final class HUDWindowController: MediaKeyHUDPresenting {
         )
     }
 
-    /// Shown by the "Toggle Output Device" hotkey after switching the Mac's output.
-    func showOutputDeviceHUD(deviceName: String, icon: NSImage?) {
-        presentPerApp(
-            icon: icon,
-            title: deviceName,
-            content: .message("Output device")
-        )
-    }
-
-    /// Shown by the "Toggle Output Device" hotkey when fewer than two devices are chosen.
-    func showOutputToggleNeedsDevicesHUD() {
-        presentPerApp(
-            icon: nil,
-            title: "Toggle Output Device",
-            content: .message("Choose at least two output devices in the FineTune menu")
-        )
-    }
-
     /// Hotkey-triggered per-app HUDs bypass the fullscreen guard because the user explicitly invoked them.
     private func presentPerApp(icon: NSImage?, title: String, content: PerAppHUDContent) {
         showCallCount += 1
@@ -387,8 +369,6 @@ final class HUDWindowController: MediaKeyHUDPresenting {
             description = isMuted ? "\(title), muted" : "\(title), unmuted"
         case .notControlled:
             description = "\(title), not controlled by FineTune"
-        case .message(let text):
-            description = "\(title), \(text)"
         }
         NSAccessibility.post(
             element: panel,
@@ -459,7 +439,6 @@ private enum PerAppHUDContent {
     case volume(sliderFraction: Double)
     case mute(isMuted: Bool)
     case notControlled
-    case message(String)
 }
 
 private struct PerAppHUD: View {
@@ -475,18 +454,15 @@ private struct PerAppHUD: View {
     private static let barHeight: CGFloat = 4
 
     private var subtitleText: String? {
-        switch content {
-        case .notControlled: return "Not controlled by FineTune"
-        case .message(let text): return text
-        default: return nil
-        }
+        if case .notControlled = content { return "Not controlled by FineTune" }
+        return nil
     }
 
     private var displayLevel: Double {
         switch content {
         case .volume(let sliderFraction): return max(0, min(1, sliderFraction))
         case .mute(let isMuted): return isMuted ? 0 : 1
-        case .notControlled, .message: return 0
+        case .notControlled: return 0
         }
     }
 
@@ -498,7 +474,7 @@ private struct PerAppHUD: View {
         switch content {
         case .mute(let isMuted): return isMuted
         case .volume: return displayedPercent == 0
-        case .notControlled, .message: return false
+        case .notControlled: return false
         }
     }
 
@@ -523,8 +499,6 @@ private struct PerAppHUD: View {
             return isMuted ? "\(title), muted" : "\(title), unmuted"
         case .notControlled:
             return "\(title), not controlled by FineTune"
-        case .message(let text):
-            return "\(title), \(text)"
         }
     }
 
@@ -563,11 +537,6 @@ private struct PerAppHUD: View {
             Image(nsImage: icon)
                 .resizable()
                 .interpolation(.high)
-                .frame(width: Self.iconSize, height: Self.iconSize)
-        } else if case .message = content {
-            Image(systemName: "hifispeaker.2")
-                .font(.system(size: 20, weight: .regular))
-                .foregroundStyle(DesignTokens.Colors.textSecondary)
                 .frame(width: Self.iconSize, height: Self.iconSize)
         } else {
             Image(systemName: "app.dashed")
@@ -610,7 +579,7 @@ private struct PerAppHUD: View {
                     .foregroundStyle(DesignTokens.Colors.textSecondary)
                 Spacer(minLength: 0)
             }
-        case .notControlled, .message:
+        case .notControlled:
             if let subtitleText {
                 Text(subtitleText)
                     .font(.system(size: 11, weight: .medium))
