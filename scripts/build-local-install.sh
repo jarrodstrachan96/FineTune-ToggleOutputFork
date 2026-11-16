@@ -6,7 +6,8 @@ cd "${0:A:h}/.."
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 LOG=${LOG:-/tmp/finetune-build.log}
 xcodebuild -project FineTune.xcodeproj -scheme FineTune -configuration Release \
-  -derivedDataPath build -destination 'platform=macOS' \
+  -derivedDataPath build -destination 'generic/platform=macOS' \
+  ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO \
   CODE_SIGN_IDENTITY="-" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" \
   MARKETING_VERSION=1.9.0 CURRENT_PROJECT_VERSION=38 build > "$LOG" 2>&1 \
   || { grep -E 'error:' "$LOG" | sort -u; exit 1; }
