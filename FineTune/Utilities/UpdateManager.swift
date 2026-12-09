@@ -23,7 +23,7 @@ final class UpdateManager: ObservableObject {
         case failed(String)
     }
 
-    private static let logger = Logger(subsystem: "com.finetuneapp.FineTune", category: "UpdateManager")
+    private static let logger = Logger(subsystem: "com.finetuneapp.FinerTune", category: "UpdateManager")
 
     @Published private(set) var state: State = .idle
     @Published private(set) var lastChecked: Date? {
@@ -43,7 +43,7 @@ final class UpdateManager: ObservableObject {
     private static let automaticKey = "updates.automatic"
 
     /// "owner/repo" whose releases are checked, from Info.plist (FineTuneReleasesRepository).
-    static let repository = Bundle.main.object(forInfoDictionaryKey: "FineTuneReleasesRepository") as? String
+    static let repository = Bundle.main.object(forInfoDictionaryKey: "FinerTuneReleasesRepository") as? String
         ?? "jarrodstrachan96/FineTune-ToggleOutputFork"
 
     static var currentVersion: AppVersion {
@@ -127,7 +127,7 @@ final class UpdateManager: ObservableObject {
     private func fetchLatestRelease() async throws -> AppRelease {
         var request = URLRequest(url: feedURL)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("FineTune/\(Self.currentVersion)", forHTTPHeaderField: "User-Agent")
+        request.setValue("FinerTune/\(Self.currentVersion)", forHTTPHeaderField: "User-Agent")
         request.timeoutInterval = 20
         let (data, response) = try await URLSession.shared.data(for: request)
         if let status = (response as? HTTPURLResponse)?.statusCode, status != 200 {
@@ -150,7 +150,7 @@ final class UpdateManager: ObservableObject {
             )
             defer { try? FileManager.default.removeItem(at: workFolder) }
 
-            let archive = workFolder.appendingPathComponent("FineTune.zip")
+            let archive = workFolder.appendingPathComponent("FinerTune.zip")
             try await download(release.archiveURL, to: archive) { [weak self] fraction in
                 self?.state = .downloading(release, progress: fraction)
             }
@@ -183,7 +183,7 @@ final class UpdateManager: ObservableObject {
         let session = URLSession(configuration: .ephemeral, delegate: delegate, delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
         var request = URLRequest(url: url)
-        request.setValue("FineTune/\(Self.currentVersion)", forHTTPHeaderField: "User-Agent")
+        request.setValue("FinerTune/\(Self.currentVersion)", forHTTPHeaderField: "User-Agent")
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             delegate.setContinuation(continuation)
             session.downloadTask(with: request).resume()
@@ -247,7 +247,7 @@ final class UpdateManager: ObservableObject {
     /// Quits, then opens the new copy once this process has exited.
     private func relaunch(at app: URL) {
         if !AppRelauncher.relaunch(at: app) {
-            state = .failed("FineTune was updated. Quit and reopen it to finish.")
+            state = .failed("FinerTune was updated. Quit and reopen it to finish.")
         }
     }
 
@@ -293,7 +293,7 @@ final class UpdateManager: ObservableObject {
         case UpdateError.toolFailed(let tool):
             return "Unpacking the update failed (\(tool))."
         case UpdateError.cannotReplace(let folder):
-            return "FineTune couldn't replace itself in \(folder). Move it to your Applications folder and try again."
+            return "FinerTune couldn't replace itself in \(folder). Move it to your Applications folder and try again."
         case AppRelease.DecodeError.noAppArchive(let tag):
             return "Release \(tag) doesn't include the app."
         case AppRelease.DecodeError.unreadableVersion(let tag):

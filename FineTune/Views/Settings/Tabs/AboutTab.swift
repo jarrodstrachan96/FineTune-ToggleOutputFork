@@ -28,13 +28,17 @@ struct AboutTab: View {
                     .interpolation(.high)
                     .frame(width: 96, height: 96)
 
-                Text("FineTune")
+                Text("FinerTune")
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
 
                 Text("Version \(versionShort) (\(buildNumber))")
                     .font(.system(size: 12, design: .monospaced))
                     .foregroundStyle(.secondary)
+
+                Text("Based on FineTune by Ronit Singh")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.tertiary)
             }
 
             Spacer()
@@ -49,7 +53,7 @@ struct AboutTab: View {
                     isPrimary: true
                 )
                 AboutLinkChip(
-                    label: "Star on GitHub",
+                    label: "FineTune on GitHub",
                     icon: "star",
                     hoverIcon: "star.fill",
                     hoverColor: .yellow,

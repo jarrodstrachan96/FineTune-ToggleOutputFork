@@ -2,7 +2,7 @@
 import AudioToolbox
 import os
 
-private let logger = Logger(subsystem: "com.finetuneapp.FineTune", category: "OrphanedTapCleanup")
+private let logger = Logger(subsystem: "com.finetuneapp.FinerTune", category: "OrphanedTapCleanup")
 
 /// Scans CoreAudio for orphaned FineTune aggregate devices and destroys them.
 /// Orphans occur when FineTune crashes or is force-killed (`kill -9`), leaving
@@ -26,7 +26,7 @@ enum OrphanedTapCleanup {
             guard transportType == .aggregate else { continue }
 
             guard let name = try? device.readDeviceName(),
-                  name.hasPrefix("FineTune-") else { continue }
+                  name.hasPrefix("FinerTune-") else { continue }
 
             let err = AudioHardwareDestroyAggregateDevice(device)
             if err == noErr {
@@ -38,7 +38,7 @@ enum OrphanedTapCleanup {
         }
 
         if destroyedCount == 0 {
-            logger.info("[CLEANUP] No orphaned FineTune devices found")
+            logger.info("[CLEANUP] No orphaned FinerTune devices found")
         } else {
             logger.info("[CLEANUP] Destroyed \(destroyedCount) orphaned device(s)")
         }

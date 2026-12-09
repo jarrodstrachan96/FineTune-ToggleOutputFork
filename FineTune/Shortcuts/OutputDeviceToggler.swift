@@ -18,7 +18,7 @@ protocol OutputDeviceToggling: AnyObject {
 @MainActor
 final class OutputDeviceToggler: OutputDeviceToggling {
     private static let logger = Logger(
-        subsystem: "com.finetuneapp.FineTune",
+        subsystem: "com.finetuneapp.FinerTune",
         category: "OutputDeviceToggler"
     )
 

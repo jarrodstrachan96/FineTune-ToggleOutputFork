@@ -30,7 +30,7 @@ struct MenuBarPopupView: View {
     /// wired in `FineTuneApp.init`.
     let mediaKeyMonitor: MediaKeyMonitor
 
-    /// Input EQ (FineTune Mic) routing and driver state.
+    /// Input EQ (FinerTune Mic) routing and driver state.
     @Bindable var inputEQRouter: InputEQRouter
 
     /// Microphone whose input EQ panel is open (Input tab).
@@ -385,7 +385,7 @@ struct MenuBarPopupView: View {
                     .font(DesignTokens.Typography.caption)
                     .foregroundStyle(DesignTokens.Colors.accentPrimary)
                     .glassButtonStyle()
-                    .help("Download \(release.title), install it and relaunch FineTune")
+                    .help("Download \(release.title), install it and relaunch FinerTune")
                 }
 
                 Button {
@@ -401,8 +401,8 @@ struct MenuBarPopupView: View {
                 .font(DesignTokens.Typography.caption)
                 .foregroundStyle(DesignTokens.Colors.textSecondary)
                 .glassButtonStyle()
-                .accessibilityLabel("Quit FineTune")
-                .help("Quit FineTune (⌘Q)")
+                .accessibilityLabel("Quit FinerTune")
+                .help("Quit FinerTune (⌘Q)")
             }
         }
     }

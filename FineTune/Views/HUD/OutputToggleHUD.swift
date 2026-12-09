@@ -78,7 +78,7 @@ final class OutputToggleHUD {
             symbol: "exclamationmark.triangle.fill",
             color: .orange,
             title: "Choose two or more output devices",
-            detail: "Click the toggle icon next to each device in the FineTune menu"
+            detail: "Click the toggle icon next to each device in the FinerTune menu"
         ))
     }
 

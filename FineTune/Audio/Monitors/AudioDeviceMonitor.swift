@@ -44,7 +44,7 @@ final class AudioDeviceMonitor: AudioDeviceProviding {
     /// Returns current input device priority order (highest priority first) for deterministic callback ordering
     var inputPriorityOrder: (() -> [String])?
 
-    private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "FineTune", category: "AudioDeviceMonitor")
+    private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "FinerTune", category: "AudioDeviceMonitor")
 
     private var deviceListListenerBlock: AudioObjectPropertyListenerBlock?
     private var deviceListAddress = AudioObjectPropertyAddress(
@@ -158,10 +158,10 @@ final class AudioDeviceMonitor: AudioDeviceProviding {
                 // creating process. Skip them by name prefix so they don't appear in
                 // our own picker. User-created aggregates (Audio MIDI Setup Multi-Output,
                 // etc.) pass through.
-                if deviceID.isAggregateDevice() && name.hasPrefix("FineTune-") { continue }
+                if deviceID.isAggregateDevice() && name.hasPrefix("FinerTune-") { continue }
 
-                // FineTune Mic stands in for the real microphone; FineTune shows the real one.
-                if FineTuneMicDriver.isDriverDevice(uid: uid) { continue }
+                // FinerTune Mic stands in for the real microphone; FineTune shows the real one.
+                if FinerTuneMicDriver.isDriverDevice(uid: uid) { continue }
 
                 // Respect the driver's own opt-out. `kAudioDevicePropertyIsHidden` is
                 // how drivers signal "maintenance/utility device, don't show in

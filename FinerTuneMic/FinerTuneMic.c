@@ -1,15 +1,15 @@
 /*
-     File: FineTuneMic.c
+     File: FinerTuneMic.c
 
- FineTune Mic virtual audio driver, built from BlackHole 0.7.1
+ FinerTune Mic virtual audio driver, built from BlackHole 0.7.1
  (https://github.com/ExistentialAudio/BlackHole, commit 6008d29).
  Copyright (C) 2019 Existential Audio Inc.
  Licensed under the GNU General Public License v3.0; see LICENSE-BlackHole.
 
  The audio code is BlackHole's, unchanged. FineTune configures it at compile
  time (scripts/build-mic-driver.sh) as two devices sharing one loopback buffer:
-   - "FineTune Mic": visible, input only. Apps record from it.
-   - "FineTune Mic Feed": hidden, output only. FineTune writes the EQ'd
+   - "FinerTune Mic": visible, input only. Apps record from it.
+   - "FinerTune Mic Feed": hidden, output only. FineTune writes the EQ'd
      microphone audio into it.
 */
 /*==================================================================================================

@@ -89,7 +89,7 @@ final class SettingsManager {
     private var settings: Settings
     private var saveTask: Task<Void, Never>?
     private let settingsURL: URL
-    private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "FineTune", category: "SettingsManager")
+    private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "FinerTune", category: "SettingsManager")
 
     struct Settings: Codable {
         var version: Int = 12
@@ -136,9 +136,9 @@ final class SettingsManager {
         // Output devices the "Toggle Output Device" hotkey cycles between
         var outputToggleDeviceUIDs: Set<String> = []
 
-        // Per-microphone EQ, applied through the FineTune Mic virtual device
+        // Per-microphone EQ, applied through the FinerTune Mic virtual device
         var inputEQSettings: [String: EQSettings] = [:]  // input device UID → EQ settings
-        /// The real microphone FineTune Mic is fed from (kept while FineTune Mic is the default input)
+        /// The real microphone FinerTune Mic is fed from (kept while FinerTune Mic is the default input)
         var inputEQSourceUID: String? = nil
 
         // Per-device AutoEQ headphone correction
@@ -203,7 +203,7 @@ final class SettingsManager {
     }
 
     init(directory: URL? = nil) {
-        let baseDir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!.appendingPathComponent("FineTune")
+        let baseDir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!.appendingPathComponent("FinerTune")
         self.settingsURL = baseDir.appendingPathComponent("settings.json")
         self.settings = Settings()
         loadFromDisk()
@@ -583,7 +583,7 @@ final class SettingsManager {
         scheduleSave()
     }
 
-    /// The real microphone FineTune Mic is fed from.
+    /// The real microphone FinerTune Mic is fed from.
     var inputEQSourceUID: String? {
         settings.inputEQSourceUID
     }

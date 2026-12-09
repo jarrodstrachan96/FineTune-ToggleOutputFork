@@ -1,13 +1,13 @@
 #!/bin/zsh
-# Publishes a GitHub release that FineTune's in-app updater can install.
+# Publishes a GitHub release that FinerTune's in-app updater can install.
 #
 #   scripts/release.sh 1.9.0.2              # release notes generated from commits
 #   scripts/release.sh 1.9.0.2 notes.md     # release notes from a file
 #
 # Sets the version in scripts/version.env, builds the app (scripts/build-app.sh),
-# zips it as FineTune-<version>.zip, commits, tags v<version>, pushes, and creates
+# zips it as FinerTune-<version>.zip, commits, tags v<version>, pushes, and creates
 # the GitHub release with the zip attached. The updater reads the latest release of
-# the repository in FineTune/Info.plist (FineTuneReleasesRepository), which must be
+# the repository in FineTune/Info.plist (FinerTuneReleasesRepository), which must be
 # public for it to find them.
 set -euo pipefail
 cd "${0:A:h}/.."
@@ -25,9 +25,9 @@ BUILD=$((BUILD + 1))
 sed -i '' -e "s/^VERSION=.*/VERSION=$VERSION/" -e "s/^BUILD=.*/BUILD=$BUILD/" scripts/version.env
 
 scripts/build-app.sh
-ZIP="build/FineTune-$VERSION.zip"
+ZIP="build/FinerTune-$VERSION.zip"
 rm -f "$ZIP"
-ditto -c -k --keepParent build/FineTune.app "$ZIP"
+ditto -c -k --keepParent build/FinerTune.app "$ZIP"
 
 git commit -q -m "Release $VERSION" scripts/version.env
 git tag "v$VERSION"
@@ -35,8 +35,8 @@ git push -q
 git push -q origin "v$VERSION"
 
 if [[ -n "$NOTES" ]]; then
-  gh release create "v$VERSION" "$ZIP" --title "FineTune $VERSION" --notes-file "$NOTES"
+  gh release create "v$VERSION" "$ZIP" --title "FinerTune $VERSION" --notes-file "$NOTES"
 else
-  gh release create "v$VERSION" "$ZIP" --title "FineTune $VERSION" --generate-notes
+  gh release create "v$VERSION" "$ZIP" --title "FinerTune $VERSION" --generate-notes
 fi
-echo "Released FineTune $VERSION"
+echo "Released FinerTune $VERSION"

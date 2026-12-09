@@ -6,7 +6,7 @@ struct AudioTab: View {
     @Bindable var settings: SettingsManager
     @Bindable var audioEngine: AudioEngine
     @Bindable var deviceVolumeMonitor: DeviceVolumeMonitor
-    /// Input EQ (FineTune Mic); nil hides its section.
+    /// Input EQ (FinerTune Mic); nil hides its section.
     var inputEQRouter: InputEQRouter? = nil
 
     /// Memoized sorted output devices for the system-sounds picker.
@@ -142,12 +142,12 @@ struct AudioTab: View {
         sortedOutputDevices = audioEngine.prioritySortedOutputDevices
     }
 
-    // MARK: - FineTune Mic
+    // MARK: - FinerTune Mic
 
     private func fineTuneMicSection(_ router: InputEQRouter) -> some View {
         SettingsSection("Input EQ") {
             SettingsRow(
-                "FineTune Mic",
+                "FinerTune Mic",
                 description: fineTuneMicDescription(router.installState, isCapturing: router.isCapturing)
             ) {
                 HStack(spacing: 8) {
@@ -181,7 +181,7 @@ struct AudioTab: View {
         }
     }
 
-    private func fineTuneMicDescription(_ state: FineTuneMicDriver.InstallState, isCapturing: Bool) -> String {
+    private func fineTuneMicDescription(_ state: FinerTuneMicDriver.InstallState, isCapturing: Bool) -> String {
         switch state {
         case .installed, .updateAvailable:
             let base = "Virtual microphone that carries each mic's EQ to other apps. Turn the EQ on from the slider icon next to a microphone in the menu's Input tab."
@@ -191,7 +191,7 @@ struct AudioTab: View {
         case .needsAudioRestart:
             return "Installed, but macOS audio hasn't loaded it yet. Install again to restart macOS audio."
         case .unavailable:
-            return "This copy of FineTune was built without the FineTune Mic driver."
+            return "This copy of FinerTune was built without the FinerTune Mic driver."
         }
     }
 }

@@ -8,31 +8,31 @@ import os
 /// Decides the input EQ's routing.
 ///
 /// - **Routing:** when the EQ is on for the selected microphone, FineTune makes
-///   FineTune Mic the Mac's default input, so apps that follow the default get the
+///   FinerTune Mic the Mac's default input, so apps that follow the default get the
 ///   EQ'd audio. FineTune still shows (and reports internally) the real microphone
 ///   as the selected input, so device priority and "lock input device" keep working.
 ///   Turning the EQ off switches the default input back to the real microphone.
 /// - **Capture:** the microphone is only opened while some app is recording from
-///   FineTune Mic, so the mic-in-use indicator isn't on all the time.
+///   FinerTune Mic, so the mic-in-use indicator isn't on all the time.
 @MainActor
 @Observable
 final class InputEQRouter {
-    private let logger = Logger(subsystem: "com.finetuneapp.FineTune", category: "InputEQRouter")
+    private let logger = Logger(subsystem: "com.finetuneapp.FinerTune", category: "InputEQRouter")
 
     private let settingsManager: SettingsManager
     private let deviceMonitor: any AudioDeviceProviding
     private let volumeMonitor: DeviceVolumeMonitor
 
     /// The driver's install state (refreshed when devices change).
-    private(set) var installState: FineTuneMicDriver.InstallState = .notInstalled
+    private(set) var installState: FinerTuneMicDriver.InstallState = .notInstalled
     private(set) var isInstalling = false
-    /// An app is recording from FineTune Mic and the EQ'd microphone is flowing.
+    /// An app is recording from FinerTune Mic and the EQ'd microphone is flowing.
     private(set) var isCapturing = false
     /// The last problem to show in the EQ panel, if any.
     private(set) var lastError: String?
-    /// FineTune Mic is the Mac's default input.
+    /// FinerTune Mic is the Mac's default input.
     private(set) var isRouting = false
-    /// Microphone permission (FineTune must read the real mic to feed FineTune Mic).
+    /// Microphone permission (FineTune must read the real mic to feed FinerTune Mic).
     private(set) var microphoneAccess: AVAuthorizationStatus = AVCaptureDevice.authorizationStatus(for: .audio)
 
     @ObservationIgnored private var controller: InputEQController?
@@ -64,7 +64,7 @@ final class InputEQRouter {
             deviceListListener = block
         }
 
-        // After FineTune's own default-input handling has run, keep FineTune Mic in
+        // After FineTune's own default-input handling has run, keep FinerTune Mic in
         // place if the newly selected microphone has its EQ on.
         var defaultAddress = Self.address(kAudioHardwarePropertyDefaultInputDevice)
         let defaultBlock: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
@@ -102,7 +102,7 @@ final class InputEQRouter {
         }
     }
 
-    /// Whether the EQ is on and taking effect for this microphone (it's selected and FineTune Mic is the default).
+    /// Whether the EQ is on and taking effect for this microphone (it's selected and FinerTune Mic is the default).
     func isEQActive(for deviceUID: String) -> Bool {
         eqSettings(for: deviceUID).isEnabled && isRouting && sourceUID == deviceUID
     }
@@ -121,13 +121,13 @@ final class InputEQRouter {
         lastError = nil
         defer { isInstalling = false }
         do {
-            try await FineTuneMicDriver.install()
+            try await FinerTuneMicDriver.install()
             // Give coreaudiod a moment to come back before relaunching.
             try? await Task.sleep(for: .seconds(2))
             if !AppRelauncher.relaunch() {
-                lastError = "FineTune Mic was installed. Quit and reopen FineTune to start using it."
+                lastError = "FinerTune Mic was installed. Quit and reopen FinerTune to start using it."
             }
-        } catch FineTuneMicDriver.InstallError.cancelled {
+        } catch FinerTuneMicDriver.InstallError.cancelled {
             // User dismissed the password prompt; nothing to report.
         } catch {
             lastError = error.localizedDescription
@@ -142,10 +142,10 @@ final class InputEQRouter {
         stopCapture()
         restoreRealDefaultInput()
         do {
-            try await FineTuneMicDriver.uninstall()
+            try await FinerTuneMicDriver.uninstall()
             try? await Task.sleep(for: .seconds(2))
             AppRelauncher.relaunch()
-        } catch FineTuneMicDriver.InstallError.cancelled {
+        } catch FinerTuneMicDriver.InstallError.cancelled {
         } catch {
             lastError = error.localizedDescription
         }
@@ -172,7 +172,7 @@ final class InputEQRouter {
 
     // MARK: - Routing
 
-    /// The real microphone FineTune Mic is fed from.
+    /// The real microphone FinerTune Mic is fed from.
     var sourceUID: String? {
         settingsManager.inputEQSourceUID
     }
@@ -187,8 +187,8 @@ final class InputEQRouter {
         if routing != isRouting { isRouting = routing }
     }
 
-    /// Puts FineTune Mic in or out of the default-input slot to match the selected
-    /// microphone's EQ switch. `unrouteIfOff` is false at launch, so a FineTune Mic the
+    /// Puts FinerTune Mic in or out of the default-input slot to match the selected
+    /// microphone's EQ switch. `unrouteIfOff` is false at launch, so a FinerTune Mic the
     /// user chose themselves (in System Settings) is left alone.
     private func applyRouting(unrouteIfOff: Bool) {
         defer {
@@ -206,7 +206,7 @@ final class InputEQRouter {
 
         if wantsRoute, systemDefault != micID {
             setSystemDefaultInput(micID)
-            logger.info("Default input → FineTune Mic (EQ on for \(source, privacy: .public))")
+            logger.info("Default input → FinerTune Mic (EQ on for \(source, privacy: .public))")
         } else if !wantsRoute, unrouteIfOff, systemDefault == micID {
             restoreRealDefaultInput()
         }
@@ -225,7 +225,7 @@ final class InputEQRouter {
         logger.info("Default input → real microphone")
     }
 
-    /// Call when FineTune quits: FineTune Mic is silent without FineTune, so give apps the real mic.
+    /// Call when FineTune quits: FinerTune Mic is silent without FineTune, so give apps the real mic.
     func prepareForQuit() {
         stopCapture()
         restoreRealDefaultInput()
@@ -241,7 +241,7 @@ final class InputEQRouter {
 
     // MARK: - Capture
 
-    /// Opens the microphone while an app records from FineTune Mic, and closes it afterwards.
+    /// Opens the microphone while an app records from FinerTune Mic, and closes it afterwards.
     private func updateCapture() {
         let source = currentCaptureSourceUID()
         let wanted = isDriverReady && micIsRecording() && source != nil
@@ -262,7 +262,7 @@ final class InputEQRouter {
             lastError = nil
             watchSourceRate(source)
         } catch {
-            lastError = "FineTune Mic couldn't use the microphone: \(error.localizedDescription)"
+            lastError = "FinerTune Mic couldn't use the microphone: \(error.localizedDescription)"
             logger.error("\(self.lastError ?? "", privacy: .public)")
         }
     }
@@ -274,7 +274,7 @@ final class InputEQRouter {
         unwatchSourceRate()
     }
 
-    /// The microphone to feed FineTune Mic from: the remembered source while FineTune Mic
+    /// The microphone to feed FinerTune Mic from: the remembered source while FinerTune Mic
     /// is the default input, otherwise the current default input.
     private func currentCaptureSourceUID() -> String? {
         refreshIsRouting()
@@ -295,8 +295,8 @@ final class InputEQRouter {
     // MARK: - Device changes
 
     private func devicesChanged() {
-        installState = FineTuneMicDriver.installState()
-        let newMicID = FineTuneMicDriver.micDeviceID()
+        installState = FinerTuneMicDriver.installState()
+        let newMicID = FinerTuneMicDriver.micDeviceID()
         if newMicID != micID {
             micID = newMicID
             watchMicRunning(newMicID)
@@ -370,14 +370,14 @@ final class InputEQRouter {
 
 // MARK: - Default input alias
 
-/// Lets DeviceVolumeMonitor report the real microphone, not FineTune Mic, as the
-/// default input while FineTune Mic is standing in for it.
+/// Lets DeviceVolumeMonitor report the real microphone, not FinerTune Mic, as the
+/// default input while FinerTune Mic is standing in for it.
 @MainActor
 protocol InputDefaultAliasing: AnyObject {
-    /// The real microphone to report when `systemDefault` is FineTune Mic; nil to report it as is.
+    /// The real microphone to report when `systemDefault` is FinerTune Mic; nil to report it as is.
     func aliasedDefaultInput(for systemDefault: AudioDeviceID) -> (id: AudioDeviceID, uid: String)?
     /// Called when FineTune selects `deviceID` as the input. Returns true when handled
-    /// by changing FineTune Mic's source instead of the system default.
+    /// by changing FinerTune Mic's source instead of the system default.
     func redirectDefaultInput(to deviceID: AudioDeviceID) -> Bool
 }
 
@@ -392,13 +392,13 @@ extension InputEQRouter: InputDefaultAliasing {
         refreshIsRouting()
         guard let micID, deviceID != micID, isRouting,
               let uid = try? deviceID.readDeviceUID(),
-              !FineTuneMicDriver.isDriverDevice(uid: uid) else { return false }
+              !FinerTuneMicDriver.isDriverDevice(uid: uid) else { return false }
         settingsManager.setInputEQSourceUID(uid)
         guard eqSettings(for: uid).isEnabled else {
             // The new mic has no EQ: let the caller make it the real default input.
             return false
         }
-        // Keep FineTune Mic as the default and feed it from the new microphone.
+        // Keep FinerTune Mic as the default and feed it from the new microphone.
         stopCapture()
         updateCapture()
         return true

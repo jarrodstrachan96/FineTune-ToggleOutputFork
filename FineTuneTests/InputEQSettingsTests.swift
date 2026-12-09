@@ -36,10 +36,10 @@ struct InputEQSettingsTests {
         #expect(reloaded.inputEQSourceUID == "mic-1")
     }
 
-    @Test("FineTune Mic's own devices are recognised")
+    @Test("FinerTune Mic's own devices are recognised")
     func driverDevices() {
-        #expect(FineTuneMicDriver.isDriverDevice(uid: FineTuneMicDriver.micUID))
-        #expect(FineTuneMicDriver.isDriverDevice(uid: FineTuneMicDriver.feedUID))
-        #expect(!FineTuneMicDriver.isDriverDevice(uid: "BuiltInMicrophoneDevice"))
+        #expect(FinerTuneMicDriver.isDriverDevice(uid: FinerTuneMicDriver.micUID))
+        #expect(FinerTuneMicDriver.isDriverDevice(uid: FinerTuneMicDriver.feedUID))
+        #expect(!FinerTuneMicDriver.isDriverDevice(uid: "BuiltInMicrophoneDevice"))
     }
 }

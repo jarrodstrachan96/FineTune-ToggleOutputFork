@@ -42,16 +42,16 @@ struct AppReleaseTests {
         """#.utf8)
     }
 
-    @Test("Picks the FineTune zip and falls back to a default title")
+    @Test("Picks the FinerTune zip and falls back to a default title")
     func parsesRelease() throws {
         let release = try AppRelease.fromGitHubJSON(json(
             tag: "v1.9.0.2",
-            assets: [("Source.tar.gz", 10), ("FineTune-1.9.0.2.zip", 1234)]
+            assets: [("Source.tar.gz", 10), ("FinerTune-1.9.0.2.zip", 1234)]
         ))
         #expect(release.version == AppVersion("1.9.0.2")!)
-        #expect(release.archiveURL.lastPathComponent == "FineTune-1.9.0.2.zip")
+        #expect(release.archiveURL.lastPathComponent == "FinerTune-1.9.0.2.zip")
         #expect(release.archiveSize == 1234)
-        #expect(release.title == "FineTune 1.9.0.2")
+        #expect(release.title == "FinerTune 1.9.0.2")
         #expect(release.notes == "Notes")
     }
 
@@ -61,7 +61,7 @@ struct AppReleaseTests {
             try AppRelease.fromGitHubJSON(json(tag: "v1.9.0.2", assets: [("notes.txt", 1)]))
         }
         #expect(throws: AppRelease.DecodeError.unreadableVersion("latest")) {
-            try AppRelease.fromGitHubJSON(json(tag: "latest", assets: [("FineTune.zip", 1)]))
+            try AppRelease.fromGitHubJSON(json(tag: "latest", assets: [("FinerTune.zip", 1)]))
         }
     }
 }

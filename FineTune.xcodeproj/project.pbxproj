@@ -34,7 +34,7 @@
 
 /* Begin PBXFileReference section */
 		7988AE512F1CC55900E6D086 /* fineTuneIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = fineTuneIcon.icon; sourceTree = "<group>"; };
-		79A607AF2F05C9E00008D52A /* FineTune.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FineTune.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		79A607AF2F05C9E00008D52A /* FinerTune.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FinerTune.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		79A607BC2F05C9E10008D52A /* FineTuneTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FineTuneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		79A607C62F05C9E10008D52A /* FineTuneUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FineTuneUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		79B1000A2F35000000000001 /* IOBluetooth.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOBluetooth.framework; path = System/Library/Frameworks/IOBluetooth.framework; sourceTree = SDKROOT; };
@@ -111,7 +111,7 @@
 		79A607B02F05C9E00008D52A /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				79A607AF2F05C9E00008D52A /* FineTune.app */,
+				79A607AF2F05C9E00008D52A /* FinerTune.app */,
 				79A607BC2F05C9E10008D52A /* FineTuneTests.xctest */,
 				79A607C62F05C9E10008D52A /* FineTuneUITests.xctest */,
 			);
@@ -128,7 +128,7 @@
 				79A607AB2F05C9E00008D52A /* Sources */,
 				79A607AC2F05C9E00008D52A /* Frameworks */,
 				79A607AD2F05C9E00008D52A /* Resources */,
-				F17E0A1C0DE5000000000A01 /* Embed FineTune Mic Driver */,
+				F17E0A1C0DE5000000000A01 /* Embed FinerTune Mic Driver */,
 			);
 			buildRules = (
 			);
@@ -143,7 +143,7 @@
 				75DA616DEB24648C4BDE9092 /* KeyboardShortcuts */,
 			);
 			productName = FineTune;
-			productReference = 79A607AF2F05C9E00008D52A /* FineTune.app */;
+			productReference = 79A607AF2F05C9E00008D52A /* FinerTune.app */;
 			productType = "com.apple.product-type.application";
 		};
 		79A607BB2F05C9E10008D52A /* FineTuneTests */ = {
@@ -267,7 +267,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		F17E0A1C0DE5000000000A01 /* Embed FineTune Mic Driver */ = {
+		F17E0A1C0DE5000000000A01 /* Embed FinerTune Mic Driver */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 0;
 			buildActionMask = 2147483647;
@@ -277,20 +277,20 @@
 			);
 			inputPaths = (
 				"$(SRCROOT)/scripts/build-mic-driver.sh",
-				"$(SRCROOT)/FineTuneMic/FineTuneMic.c",
-				"$(SRCROOT)/FineTuneMic/Info.plist",
-				"$(SRCROOT)/FineTuneMic/FineTuneMic.icns",
-				"$(SRCROOT)/FineTuneMic/LICENSE-BlackHole",
+				"$(SRCROOT)/FinerTuneMic/FinerTuneMic.c",
+				"$(SRCROOT)/FinerTuneMic/Info.plist",
+				"$(SRCROOT)/FinerTuneMic/FinerTuneMic.icns",
+				"$(SRCROOT)/FinerTuneMic/LICENSE-BlackHole",
 			);
-			name = "Embed FineTune Mic Driver";
+			name = "Embed FinerTune Mic Driver";
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/FineTuneMic.driver",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/FinerTuneMic.driver",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Builds the FineTune Mic virtual audio driver into the app's Resources.\n\"${SRCROOT}/scripts/build-mic-driver.sh\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/FineTuneMic.driver\"\n";
+			shellScript = "# Builds the FinerTune Mic virtual audio driver into the app's Resources.\n\"${SRCROOT}/scripts/build-mic-driver.sh\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/FinerTuneMic.driver\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -471,6 +471,7 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FineTune/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = FinerTune;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -479,8 +480,9 @@
 				);
 				MARKETING_VERSION = 1.0.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D ENABLE_TCC_SPI";
-				PRODUCT_BUNDLE_IDENTIFIER = com.finetuneapp.FineTune;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.finetuneapp.FinerTune;
+				PRODUCT_MODULE_NAME = FineTune;
+				PRODUCT_NAME = FinerTune;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -510,6 +512,7 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FineTune/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = FinerTune;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -518,8 +521,9 @@
 				);
 				MARKETING_VERSION = 1.0.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D ENABLE_TCC_SPI";
-				PRODUCT_BUNDLE_IDENTIFIER = com.finetuneapp.FineTune;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.finetuneapp.FinerTune;
+				PRODUCT_MODULE_NAME = FineTune;
+				PRODUCT_NAME = FinerTune;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -548,7 +552,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FineTune.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FineTune";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FinerTune.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FinerTune";
 			};
 			name = Debug;
 		};
@@ -570,7 +574,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FineTune.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FineTune";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FinerTune.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FinerTune";
 			};
 			name = Release;
 		};

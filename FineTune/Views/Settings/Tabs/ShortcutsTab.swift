@@ -53,7 +53,7 @@ struct ShortcutsTab: View {
         SettingsSection("Media Keys") {
             SettingsRow(
                 "Media Keys Control",
-                description: "Use F11/F12 (or volume keys) to control FineTune"
+                description: "Use F11/F12 (or volume keys) to control FinerTune"
             ) {
                 Toggle("", isOn: $settings.appSettings.mediaKeyControlEnabled)
                     .toggleStyle(.switch)
@@ -114,7 +114,7 @@ struct ShortcutsTab: View {
         case .targetAppVolumeUp: "Raise volume for the app playing audio"
         case .targetAppVolumeDown: "Lower volume for the app playing audio"
         case .targetAppMuteToggle: "Mute or unmute the app playing audio"
-        case .toggleOutputDevice: "Switch the Mac's output to the next device marked with the toggle icon in the FineTune menu"
+        case .toggleOutputDevice: "Switch the Mac's output to the next device marked with the toggle icon in the FinerTune menu"
         }
     }
 }

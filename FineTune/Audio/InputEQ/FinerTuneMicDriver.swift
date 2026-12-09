@@ -1,27 +1,27 @@
-// FineTune/Audio/InputEQ/FineTuneMicDriver.swift
+// FineTune/Audio/InputEQ/FinerTuneMicDriver.swift
 import AudioToolbox
 import Foundation
 import os
 
-/// The FineTune Mic virtual audio driver (built from FineTuneMic/ by
+/// The FinerTune Mic virtual audio driver (built from FinerTuneMic/ by
 /// scripts/build-mic-driver.sh and embedded in the app's Resources).
 ///
 /// It publishes two devices that share one loopback buffer:
-/// - **FineTune Mic** (input, visible): apps record from it.
-/// - **FineTune Mic Feed** (output, hidden): FineTune writes the EQ'd microphone into it.
-nonisolated enum FineTuneMicDriver {
-    private static let logger = Logger(subsystem: "com.finetuneapp.FineTune", category: "FineTuneMicDriver")
+/// - **FinerTune Mic** (input, visible): apps record from it.
+/// - **FinerTune Mic Feed** (output, hidden): FineTune writes the EQ'd microphone into it.
+nonisolated enum FinerTuneMicDriver {
+    private static let logger = Logger(subsystem: "com.finetuneapp.FinerTune", category: "FinerTuneMicDriver")
 
     /// UID of the input device apps record from.
-    static let micUID = "FineTuneMic_UID"
+    static let micUID = "FinerTuneMic_UID"
     /// UID of the hidden output device FineTune feeds.
-    static let feedUID = "FineTuneMic_2_UID"
+    static let feedUID = "FinerTuneMic_2_UID"
 
-    static let installedURL = URL(fileURLWithPath: "/Library/Audio/Plug-Ins/HAL/FineTuneMic.driver")
+    static let installedURL = URL(fileURLWithPath: "/Library/Audio/Plug-Ins/HAL/FinerTuneMic.driver")
 
     /// The driver bundled inside FineTune.app, if this build includes it.
     static var embeddedURL: URL? {
-        Bundle.main.url(forResource: "FineTuneMic", withExtension: "driver")
+        Bundle.main.url(forResource: "FinerTuneMic", withExtension: "driver")
     }
 
     /// True for either of the driver's devices (they never appear in FineTune's own lists).
@@ -29,10 +29,10 @@ nonisolated enum FineTuneMicDriver {
         uid == micUID || uid == feedUID
     }
 
-    /// The FineTune Mic input device, if the driver is loaded.
+    /// The FinerTune Mic input device, if the driver is loaded.
     static func micDeviceID() -> AudioDeviceID? { deviceID(forUID: micUID) }
 
-    /// The hidden FineTune Mic Feed output device, if the driver is loaded.
+    /// The hidden FinerTune Mic Feed output device, if the driver is loaded.
     static func feedDeviceID() -> AudioDeviceID? { deviceID(forUID: feedUID) }
 
     /// Looks up a device by UID. Unlike scanning the device list, this also finds hidden devices.
@@ -93,7 +93,7 @@ nonisolated enum FineTuneMicDriver {
 
         var errorDescription: String? {
             switch self {
-            case .notBundled: "This copy of FineTune doesn't include the FineTune Mic driver."
+            case .notBundled: "This copy of FinerTune doesn't include the FinerTune Mic driver."
             case .cancelled: "Installation was cancelled."
             case .failed(let message): message
             }
@@ -117,9 +117,9 @@ nonisolated enum FineTuneMicDriver {
         """
         try await runAsAdministrator(
             script,
-            prompt: "FineTune wants to install the FineTune Mic audio driver so other apps can use your equalized microphone."
+            prompt: "FinerTune wants to install the FinerTune Mic audio driver so other apps can use your equalized microphone."
         )
-        logger.info("Installed FineTune Mic driver")
+        logger.info("Installed FinerTune Mic driver")
     }
 
     /// Removes the driver and restarts Core Audio.
@@ -129,8 +129,8 @@ nonisolated enum FineTuneMicDriver {
         rm -rf \(shellQuoted(installedURL.path))
         \(restartCoreAudio)
         """
-        try await runAsAdministrator(script, prompt: "FineTune wants to remove the FineTune Mic audio driver.")
-        logger.info("Removed FineTune Mic driver")
+        try await runAsAdministrator(script, prompt: "FinerTune wants to remove the FinerTune Mic audio driver.")
+        logger.info("Removed FinerTune Mic driver")
     }
 
     private static let restartCoreAudio =

@@ -74,11 +74,11 @@ nonisolated struct AppRelease: Equatable, Sendable {
         }
         guard let asset = payload.assets.first(where: {
             let name = $0.name.lowercased()
-            return name.hasPrefix("finetune") && name.hasSuffix(".zip")
+            return name.hasPrefix("finertune") && name.hasSuffix(".zip")
         }) else {
             throw DecodeError.noAppArchive(payload.tag_name)
         }
-        let title = payload.name.flatMap { $0.isEmpty ? nil : $0 } ?? "FineTune \(version)"
+        let title = payload.name.flatMap { $0.isEmpty ? nil : $0 } ?? "FinerTune \(version)"
         return AppRelease(
             version: version, tag: payload.tag_name, title: title, notes: payload.body ?? "",
             pageURL: payload.html_url, archiveURL: asset.browser_download_url, archiveSize: asset.size

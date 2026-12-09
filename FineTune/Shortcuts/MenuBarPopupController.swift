@@ -27,7 +27,7 @@ protocol MenuBarPopupControlling: AnyObject {
 @MainActor
 final class MenuBarPopupController: MenuBarPopupControlling {
     private static let logger = Logger(
-        subsystem: "com.finetuneapp.FineTune",
+        subsystem: "com.finetuneapp.FinerTune",
         category: "MenuBarPopupController"
     )
 
@@ -37,7 +37,7 @@ final class MenuBarPopupController: MenuBarPopupControlling {
     /// argument we pass to `FluidMenuBarExtra(...)` in `FineTuneApp`.
     private let accessibilityTitle: String
 
-    init(accessibilityTitle: String = "FineTune") {
+    init(accessibilityTitle: String = "FinerTune") {
         self.accessibilityTitle = accessibilityTitle
     }
 

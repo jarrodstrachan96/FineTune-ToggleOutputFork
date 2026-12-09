@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The equalizer for one microphone, shown under its row in the Input tab.
 ///
-/// The EQ reaches other apps through FineTune Mic, so until that driver is
+/// The EQ reaches other apps through FinerTune Mic, so until that driver is
 /// installed this shows an install card instead.
 struct InputEQPanelView: View {
     let device: AudioDevice
@@ -75,7 +75,7 @@ struct InputEQPanelView: View {
                 Button("Open Settings") { router.openMicrophonePrivacySettings() }
                     .buttonStyle(.link)
             } else if router.installState == .updateAvailable {
-                Button("Update FineTune Mic") { Task { await router.installDriver() } }
+                Button("Update FinerTune Mic") { Task { await router.installDriver() } }
                     .buttonStyle(.link)
                     .disabled(router.isInstalling)
             }
@@ -90,18 +90,18 @@ struct InputEQPanelView: View {
 
     private var statusText: String {
         if !settings.isEnabled {
-            return "Turn on EQ to send this microphone to apps through FineTune Mic."
+            return "Turn on EQ to send this microphone to apps through FinerTune Mic."
         }
         if needsMicrophoneAccess {
-            return "FineTune needs Microphone access to equalize this microphone."
+            return "FinerTune needs Microphone access to equalize this microphone."
         }
         if !isSelected {
             return "Takes effect when this microphone is selected."
         }
         if router.isCapturing {
-            return "Live: apps recording from FineTune Mic hear this EQ."
+            return "Live: apps recording from FinerTune Mic hear this EQ."
         }
-        return "Ready: FineTune Mic is the Mac's input. The mic opens when an app starts recording."
+        return "Ready: FinerTune Mic is the Mac's input. The mic opens when an app starts recording."
     }
 
     private var statusSymbol: String {
@@ -121,7 +121,7 @@ struct InputEQPanelView: View {
 
     private var installCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Input EQ needs FineTune Mic", systemImage: "mic.badge.plus")
+            Label("Input EQ needs FinerTune Mic", systemImage: "mic.badge.plus")
                 .font(.system(size: 12, weight: .semibold))
             Text(installDescription)
                 .font(.system(size: 11))
@@ -129,7 +129,7 @@ struct InputEQPanelView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if router.installState != .unavailable {
                 HStack(spacing: 8) {
-                    Button(router.installState == .needsAudioRestart ? "Finish Installing" : "Install FineTune Mic") {
+                    Button(router.installState == .needsAudioRestart ? "Finish Installing" : "Install FinerTune Mic") {
                         Task { await router.installDriver() }
                     }
                     .buttonStyle(.borderedProminent)
@@ -153,11 +153,11 @@ struct InputEQPanelView: View {
     private var installDescription: String {
         switch router.installState {
         case .unavailable:
-            return "This copy of FineTune was built without the FineTune Mic driver. Build it with scripts/build-local-install.sh."
+            return "This copy of FinerTune was built without the FinerTune Mic driver. Build it with scripts/build-local-install.sh."
         case .needsAudioRestart:
-            return "FineTune Mic is installed but macOS audio hasn't loaded it yet. Finishing restarts macOS audio (sound stops for a moment) and reopens FineTune."
+            return "FinerTune Mic is installed but macOS audio hasn't loaded it yet. Finishing restarts macOS audio (sound stops for a moment) and reopens FinerTune."
         default:
-            return "Apps can't be given an equalized microphone directly, so FineTune adds a virtual microphone, FineTune Mic, that carries this EQ. macOS asks for your password, sound stops for a moment, and FineTune reopens."
+            return "Apps can't be given an equalized microphone directly, so FinerTune adds a virtual microphone, FinerTune Mic, that carries this EQ. macOS asks for your password, sound stops for a moment, and FinerTune reopens."
         }
     }
 }

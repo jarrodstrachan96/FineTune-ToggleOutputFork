@@ -65,13 +65,13 @@ final class DeviceVolumeMonitor: DeviceVolumeProviding {
     /// Called when the default input device changes (newDeviceUID)
     var onDefaultInputDeviceChanged: ((String) -> Void)?
 
-    /// While FineTune Mic stands in for the real microphone (input EQ on), reports the
+    /// While FinerTune Mic stands in for the real microphone (input EQ on), reports the
     /// real microphone as the default input and redirects input selection to it.
     @ObservationIgnored weak var inputAlias: (any InputDefaultAliasing)?
 
     private let deviceMonitor: AudioDeviceMonitor
     private let settingsManager: SettingsManager
-    private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "FineTune", category: "DeviceVolumeMonitor")
+    private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "FinerTune", category: "DeviceVolumeMonitor")
 
     #if !APP_STORE
     private let ddcController: DDCController?
@@ -537,7 +537,7 @@ final class DeviceVolumeMonitor: DeviceVolumeProviding {
             return false
         }
 
-        // FineTune Mic is the system default and stays so; it now listens to `deviceID`.
+        // FinerTune Mic is the system default and stays so; it now listens to `deviceID`.
         // Report the change asynchronously, like a real Core Audio notification.
         if let inputAlias, inputAlias.redirectDefaultInput(to: deviceID) {
             DispatchQueue.main.async { [weak self] in
@@ -1097,7 +1097,7 @@ final class DeviceVolumeMonitor: DeviceVolumeProviding {
         }
     }
 
-    /// Re-reads the default input through the alias (FineTune Mic's source changed).
+    /// Re-reads the default input through the alias (FinerTune Mic's source changed).
     func refreshDefaultInputAlias() {
         handleDefaultInputDeviceChanged()
     }

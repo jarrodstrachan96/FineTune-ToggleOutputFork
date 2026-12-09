@@ -5,15 +5,15 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleExecutable</key>
-	<string>FineTuneMic</string>
+	<string>FinerTuneMic</string>
 	<key>CFBundleIconFile</key>
-	<string>FineTuneMic.icns</string>
+	<string>FinerTuneMic.icns</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.finetuneapp.FineTune.MicDriver</string>
+	<string>com.finetuneapp.FinerTune.MicDriver</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>FineTune Mic</string>
+	<string>FinerTune Mic</string>
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleShortVersionString</key>

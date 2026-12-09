@@ -1,8 +1,8 @@
 #!/bin/zsh
-# Creates a self-signed code-signing certificate, "FineTune Local Signing", in your
+# Creates a self-signed code-signing certificate, "FinerTune Local Signing", in your
 # login keychain. scripts/build-app.sh signs with it when present.
 #
-# Why: macOS ties FineTune's Microphone, Audio Capture and Accessibility permissions
+# Why: macOS ties FinerTune's Microphone, Audio Capture and Accessibility permissions
 # to its signature. An ad-hoc signature changes with every build, so each update
 # would lose them; a certificate stays the same, so they're kept. The certificate
 # never leaves this Mac and isn't an Apple Developer ID (Gatekeeper still asks the
@@ -10,7 +10,7 @@
 #
 # macOS asks for your login password to trust the certificate for code signing.
 set -euo pipefail
-NAME="FineTune Local Signing"
+NAME="FinerTune Local Signing"
 if security find-certificate -c "$NAME" >/dev/null 2>&1; then
   echo "\"$NAME\" already exists."; exit 0
 fi
@@ -37,4 +37,4 @@ openssl pkcs12 -export -inkey "$TMP/key.pem" -in "$TMP/cert.pem" -name "$NAME" \
 KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
 security import "$TMP/id.p12" -k "$KEYCHAIN" -P "$PASS" -T /usr/bin/codesign
 security add-trusted-cert -r trustRoot -p codeSign -k "$KEYCHAIN" "$TMP/cert.pem"
-echo "Created \"$NAME\". Rebuild FineTune with scripts/build-app.sh to use it."
+echo "Created \"$NAME\". Rebuild FinerTune with scripts/build-app.sh to use it."

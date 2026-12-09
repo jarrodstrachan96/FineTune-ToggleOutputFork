@@ -1,8 +1,8 @@
 <img src="assets/icon.png" width="170" height="170" alt="FineTune app icon" align="left"/>
 
-<h3>FineTune</h3>
+<h3>FinerTune</h3>
 
-> **This is the Toggle Output fork.** See [FORK.md](FORK.md) for its extra features (Toggle Output Device shortcut, input EQ with FineTune Mic, updates from this fork), how to build it and how to release it.
+> **This is FinerTune**, a fork of FineTune with a Toggle Output Device shortcut, input EQ (FinerTune Mic) and updates from this repository. See [FORK.md](FORK.md) for its features, how to build it and how to release it. The rest of this README is FineTune's.
 
 Control the volume of every app independently, boost quiet ones up to 4x, route audio to different speakers, and shape your sound with EQ and headphone correction. Lives in your menu bar. Free and open-source.
 

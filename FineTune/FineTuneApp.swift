@@ -5,7 +5,7 @@ import FluidMenuBarExtra
 import AppKit
 import os
 
-private let logger = Logger(subsystem: "com.finetuneapp.FineTune", category: "App")
+private let logger = Logger(subsystem: "com.finetuneapp.FinerTune", category: "App")
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
@@ -75,7 +75,7 @@ struct FineTuneApp: App {
                 inputEQRouter: inputEQRouter
             )
         }
-        FluidMenuBarExtra("FineTune", image: launchIconImage, isInserted: $showMenuBarExtra) {
+        FluidMenuBarExtra("FinerTune", image: launchIconImage, isInserted: $showMenuBarExtra) {
             menuBarContent
         }
     }
@@ -104,6 +104,8 @@ struct FineTuneApp: App {
     }
 
     init() {
+        // Bring settings across from the app's old name (FineTune) on first launch.
+        LegacyAppMigration.runIfNeeded()
         // Install crash handler to clean up aggregate devices on abnormal exit
         CrashGuard.install()
         // Destroy any orphaned aggregate devices from previous crashes
@@ -115,7 +117,7 @@ struct FineTuneApp: App {
         let engine = AudioEngine(permission: permission, settingsManager: settings, autoEQProfileManager: profileManager)
         _audioEngine = State(initialValue: engine)
 
-        // Input EQ (FineTune Mic). Started after the engine's own launch-time
+        // Input EQ (FinerTune Mic). Started after the engine's own launch-time
         // input-device handling has run.
         let inputEQ = InputEQRouter(
             settingsManager: settings,
@@ -221,7 +223,7 @@ struct FineTuneApp: App {
         // status item has been materialized before any hotkey can fire.
         let popupController = MenuBarPopupController()
         let resolver = TargetAppResolver(
-            ownBundleID: Bundle.main.bundleIdentifier ?? "com.finetuneapp.FineTune"
+            ownBundleID: Bundle.main.bundleIdentifier ?? "com.finetuneapp.FinerTune"
         )
         resolver.start()
         let registry = ShortcutsRegistry(
@@ -264,7 +266,7 @@ struct FineTuneApp: App {
             queue: .main
         ) { [settings, monitor, accessibilityService, hud, coordinator, inputEQ] _ in
             MainActor.assumeIsolated {
-                // FineTune Mic is silent while FineTune isn't running: hand apps the real mic.
+                // FinerTune Mic is silent while FineTune isn't running: hand apps the real mic.
                 inputEQ.prepareForQuit()
                 coordinator.stop()
                 monitor.stop()

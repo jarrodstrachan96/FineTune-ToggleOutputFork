@@ -21,7 +21,7 @@ struct UpdatesTab: View {
                 SettingsSection("Software Updates") {
                     SettingsRow(
                         "Update automatically",
-                        description: "Check once a day and install new versions of this build in the background. When off, FineTune only checks when you ask."
+                        description: "Check once a day and install new versions of this build in the background. When off, FinerTune only checks when you ask."
                     ) {
                         Toggle("", isOn: $updateManager.automaticUpdates)
                             .toggleStyle(.switch)
@@ -63,7 +63,7 @@ struct UpdatesTab: View {
         case .checking:
             AnyView(SettingsRow("Checking for updates…") { ProgressView().controlSize(.small) })
         case .upToDate:
-            AnyView(SettingsRow("FineTune is up to date") {
+            AnyView(SettingsRow("FinerTune is up to date") {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
             })
         case .available(let release):

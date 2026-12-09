@@ -3,12 +3,12 @@ import AudioToolbox
 import Foundation
 import os
 
-/// Runs one microphone through the 10-band EQ into FineTune Mic.
+/// Runs one microphone through the 10-band EQ into FinerTune Mic.
 ///
 /// A private aggregate device joins the real microphone (clock source) with the
-/// hidden FineTune Mic Feed output (drift-compensated to the mic's clock), so a
+/// hidden FinerTune Mic Feed output (drift-compensated to the mic's clock), so a
 /// single IO proc reads the mic, equalizes it, and writes it to the feed in the
-/// same cycle. Apps recording from FineTune Mic hear the result.
+/// same cycle. Apps recording from FinerTune Mic hear the result.
 ///
 /// `start`, `stop` and `updateSettings` are called on the main thread; the IO
 /// proc runs on Core Audio's real-time thread and only touches preallocated state.
@@ -28,7 +28,7 @@ nonisolated final class InputEQController: @unchecked Sendable {
     let sourceUID: String
     private(set) var sampleRate: Double = 48000
 
-    private let logger = Logger(subsystem: "com.finetuneapp.FineTune", category: "InputEQController")
+    private let logger = Logger(subsystem: "com.finetuneapp.FinerTune", category: "InputEQController")
     private let queue = DispatchQueue(label: "InputEQController", qos: .userInteractive)
 
     private var aggregateID: AudioObjectID = .unknown
@@ -58,14 +58,14 @@ nonisolated final class InputEQController: @unchecked Sendable {
 
     func start(settings: EQSettings) throws {
         guard !isRunning else { return }
-        guard let sourceID = FineTuneMicDriver.deviceID(forUID: sourceUID) else {
+        guard let sourceID = FinerTuneMicDriver.deviceID(forUID: sourceUID) else {
             throw ControllerError.deviceMissing("The microphone")
         }
-        guard let feedID = FineTuneMicDriver.feedDeviceID() else {
-            throw ControllerError.deviceMissing("FineTune Mic")
+        guard let feedID = FinerTuneMicDriver.feedDeviceID() else {
+            throw ControllerError.deviceMissing("FinerTune Mic")
         }
 
-        // Run FineTune Mic at the microphone's rate so the aggregate needs no conversion.
+        // Run FinerTune Mic at the microphone's rate so the aggregate needs no conversion.
         sampleRate = (try? sourceID.readNominalSampleRate()) ?? 48000
         if let feedRate = try? feedID.readNominalSampleRate(), feedRate != sampleRate {
             var rate = sampleRate
@@ -76,7 +76,7 @@ nonisolated final class InputEQController: @unchecked Sendable {
             )
             let status = AudioObjectSetPropertyData(feedID, &address, 0, nil, UInt32(MemoryLayout<Float64>.size), &rate)
             if status != noErr {
-                logger.warning("Couldn't set FineTune Mic to \(self.sampleRate) Hz (\(status)); the aggregate will resample")
+                logger.warning("Couldn't set FinerTune Mic to \(self.sampleRate) Hz (\(status)); the aggregate will resample")
             }
         }
 
@@ -86,7 +86,7 @@ nonisolated final class InputEQController: @unchecked Sendable {
         feedBufferIndex = sourceOutputStreams
 
         let description: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "FineTune-InputEQ",
+            kAudioAggregateDeviceNameKey: "FinerTune-InputEQ",
             kAudioAggregateDeviceUIDKey: UUID().uuidString,
             kAudioAggregateDeviceMainSubDeviceKey: sourceUID,
             kAudioAggregateDeviceClockDeviceKey: sourceUID,
@@ -94,7 +94,7 @@ nonisolated final class InputEQController: @unchecked Sendable {
             kAudioAggregateDeviceIsStackedKey: false,
             kAudioAggregateDeviceSubDeviceListKey: [
                 [kAudioSubDeviceUIDKey: sourceUID, kAudioSubDeviceDriftCompensationKey: false],
-                [kAudioSubDeviceUIDKey: FineTuneMicDriver.feedUID, kAudioSubDeviceDriftCompensationKey: true],
+                [kAudioSubDeviceUIDKey: FinerTuneMicDriver.feedUID, kAudioSubDeviceDriftCompensationKey: true],
             ],
         ]
 
@@ -138,7 +138,7 @@ nonisolated final class InputEQController: @unchecked Sendable {
             teardown()
             throw ControllerError.coreAudio("Starting the microphone", status)
         }
-        logger.info("Input EQ running: \(self.sourceUID, privacy: .public) → FineTune Mic at \(self.sampleRate) Hz")
+        logger.info("Input EQ running: \(self.sourceUID, privacy: .public) → FinerTune Mic at \(self.sampleRate) Hz")
     }
 
     func stop() {
@@ -204,7 +204,7 @@ nonisolated final class InputEQController: @unchecked Sendable {
         }
     }
 
-    /// Mic → stereo → EQ → limiter → FineTune Mic Feed. No allocation, locks or logging.
+    /// Mic → stereo → EQ → limiter → FinerTune Mic Feed. No allocation, locks or logging.
     private func process(input: UnsafePointer<AudioBufferList>, output: UnsafeMutablePointer<AudioBufferList>) {
         let outputs = UnsafeMutableAudioBufferListPointer(output)
         let feedIndex = feedBufferIndex
