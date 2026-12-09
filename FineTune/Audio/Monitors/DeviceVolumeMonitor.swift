@@ -65,6 +65,10 @@ final class DeviceVolumeMonitor: DeviceVolumeProviding {
     /// Called when the default input device changes (newDeviceUID)
     var onDefaultInputDeviceChanged: ((String) -> Void)?
 
+    /// While FineTune Mic stands in for the real microphone (input EQ on), reports the
+    /// real microphone as the default input and redirects input selection to it.
+    @ObservationIgnored weak var inputAlias: (any InputDefaultAliasing)?
+
     private let deviceMonitor: AudioDeviceMonitor
     private let settingsManager: SettingsManager
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "FineTune", category: "DeviceVolumeMonitor")
@@ -531,6 +535,15 @@ final class DeviceVolumeMonitor: DeviceVolumeProviding {
         guard deviceID.isValid else {
             logger.warning("Cannot set default input device: invalid device ID")
             return false
+        }
+
+        // FineTune Mic is the system default and stays so; it now listens to `deviceID`.
+        // Report the change asynchronously, like a real Core Audio notification.
+        if let inputAlias, inputAlias.redirectDefaultInput(to: deviceID) {
+            DispatchQueue.main.async { [weak self] in
+                self?.refreshDefaultInputAlias()
+            }
+            return true
         }
 
         do {
@@ -1065,6 +1078,11 @@ final class DeviceVolumeMonitor: DeviceVolumeProviding {
             let newDeviceID = try AudioDeviceID.readDefaultInputDevice()
 
             if newDeviceID.isValid {
+                if let alias = inputAlias?.aliasedDefaultInput(for: newDeviceID) {
+                    defaultInputDeviceID = alias.id
+                    defaultInputDeviceUID = alias.uid
+                    return
+                }
                 defaultInputDeviceID = newDeviceID
                 defaultInputDeviceUID = try? newDeviceID.readDeviceUID()
                 logger.debug("Default input device ID: \(self.defaultInputDeviceID), UID: \(self.defaultInputDeviceUID ?? "nil")")
@@ -1077,6 +1095,11 @@ final class DeviceVolumeMonitor: DeviceVolumeProviding {
         } catch {
             logger.error("Failed to read default input device: \(error.localizedDescription)")
         }
+    }
+
+    /// Re-reads the default input through the alias (FineTune Mic's source changed).
+    func refreshDefaultInputAlias() {
+        handleDefaultInputDeviceChanged()
     }
 
     private func handleDefaultInputDeviceChanged() {

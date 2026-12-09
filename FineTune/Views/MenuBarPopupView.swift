@@ -30,6 +30,12 @@ struct MenuBarPopupView: View {
     /// wired in `FineTuneApp.init`.
     let mediaKeyMonitor: MediaKeyMonitor
 
+    /// Input EQ (FineTune Mic) routing and driver state.
+    @Bindable var inputEQRouter: InputEQRouter
+
+    /// Microphone whose input EQ panel is open (Input tab).
+    @State private var expandedInputEQUID: String?
+
     /// Memoized sorted output devices - only recomputed when device list or default changes
     @State private var sortedDevices: [AudioDevice] = []
 
@@ -309,6 +315,10 @@ struct MenuBarPopupView: View {
             withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
                 expandedDeviceUID = nil
             }
+        } else if expandedInputEQUID != nil {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                expandedInputEQUID = nil
+            }
         } else if isEditingDevicePriority {
             toggleDevicePriorityEdit()
         } else if expandedRowID != nil {
@@ -364,6 +374,19 @@ struct MenuBarPopupView: View {
                 .help("Donate to FineTune")
 
                 Spacer()
+
+                if let release = updateManager.availableRelease {
+                    Button {
+                        Task { await updateManager.install(release) }
+                    } label: {
+                        Label("Update to \(release.version.description)", systemImage: "arrow.down.circle.fill")
+                    }
+                    .buttonStyle(.plain)
+                    .font(DesignTokens.Typography.caption)
+                    .foregroundStyle(DesignTokens.Colors.accentPrimary)
+                    .glassButtonStyle()
+                    .help("Download \(release.title), install it and relaunch FineTune")
+                }
 
                 Button {
                     NSApplication.shared.terminate(nil)
@@ -547,6 +570,7 @@ struct MenuBarPopupView: View {
                 }
             } else if showingInputDevices {
                 ForEach(sortedInputDevices) { device in
+                    VStack(spacing: 0) {
                     InputDeviceRow(
                         device: device,
                         isDefault: device.id == deviceVolumeMonitor.defaultInputDeviceID,
@@ -563,8 +587,25 @@ struct MenuBarPopupView: View {
                             deviceVolumeMonitor.setInputMute(for: device.id, to: !currentMute)
                         },
                         isFocused: hasKeyboardEngaged && selectedRow == .device(uid: device.uid),
-                        iconOverrideSymbol: audioEngine.settingsManager.getDeviceIconOverride(for: device.uid)
+                        iconOverrideSymbol: audioEngine.settingsManager.getDeviceIconOverride(for: device.uid),
+                        isEQExpanded: expandedInputEQUID == device.uid,
+                        isEQOn: inputEQRouter.eqSettings(for: device.uid).isEnabled,
+                        onEQToggle: {
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                                expandedInputEQUID = (expandedInputEQUID == device.uid) ? nil : device.uid
+                            }
+                        }
                     )
+                    if expandedInputEQUID == device.uid {
+                        InputEQPanelView(
+                            device: device,
+                            isSelected: device.id == deviceVolumeMonitor.defaultInputDeviceID,
+                            router: inputEQRouter,
+                            settingsManager: audioEngine.settingsManager
+                        )
+                        .transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .top)))
+                    }
+                    }
                     .id(PopupKeyboardNavModel.RowID.device(uid: device.uid))
                 }
             } else {

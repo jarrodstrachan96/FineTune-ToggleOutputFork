@@ -11,6 +11,7 @@ struct SettingsRootView: View {
     let mediaKeyMonitor: MediaKeyMonitor
     let shortcutsRegistry: ShortcutsRegistry
     @ObservedObject var updateManager: UpdateManager
+    let inputEQRouter: InputEQRouter
 
     enum Section: String, Hashable, CaseIterable, Identifiable {
         case general, audio, shortcuts, updates, about
@@ -34,7 +35,8 @@ struct SettingsRootView: View {
             AudioTab(
                 settings: settings,
                 audioEngine: audioEngine,
-                deviceVolumeMonitor: deviceVolumeMonitor
+                deviceVolumeMonitor: deviceVolumeMonitor,
+                inputEQRouter: inputEQRouter
             )
             .tabItem { Label("Audio", systemImage: "speaker.wave.2") }
             .tag(Section.audio)

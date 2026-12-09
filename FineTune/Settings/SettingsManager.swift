@@ -136,6 +136,11 @@ final class SettingsManager {
         // Output devices the "Toggle Output Device" hotkey cycles between
         var outputToggleDeviceUIDs: Set<String> = []
 
+        // Per-microphone EQ, applied through the FineTune Mic virtual device
+        var inputEQSettings: [String: EQSettings] = [:]  // input device UID → EQ settings
+        /// The real microphone FineTune Mic is fed from (kept while FineTune Mic is the default input)
+        var inputEQSourceUID: String? = nil
+
         // Per-device AutoEQ headphone correction
         var deviceAutoEQ: [String: AutoEQSelection] = [:]  // deviceUID → selection
         var favoriteAutoEQProfiles: Set<String> = []  // profile IDs
@@ -188,6 +193,8 @@ final class SettingsManager {
             hiddenOutputDeviceUIDs = try c.decodeIfPresent(Set<String>.self, forKey: .hiddenOutputDeviceUIDs) ?? []
             hiddenInputDeviceUIDs = try c.decodeIfPresent(Set<String>.self, forKey: .hiddenInputDeviceUIDs) ?? []
             outputToggleDeviceUIDs = try c.decodeIfPresent(Set<String>.self, forKey: .outputToggleDeviceUIDs) ?? []
+            inputEQSettings = try c.decodeIfPresent([String: EQSettings].self, forKey: .inputEQSettings) ?? [:]
+            inputEQSourceUID = try c.decodeIfPresent(String.self, forKey: .inputEQSourceUID)
             deviceAutoEQ = try c.decodeIfPresent([String: AutoEQSelection].self, forKey: .deviceAutoEQ) ?? [:]
             favoriteAutoEQProfiles = try c.decodeIfPresent(Set<String>.self, forKey: .favoriteAutoEQProfiles) ?? []
             autoEQPreampEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoEQPreampEnabled) ?? true
@@ -564,6 +571,29 @@ final class SettingsManager {
         scheduleSave()
     }
 
+    // MARK: - Input EQ
+
+    /// The EQ for a microphone. Off (and flat) until the user turns it on.
+    func getInputEQSettings(for deviceUID: String) -> EQSettings {
+        settings.inputEQSettings[deviceUID] ?? EQSettings(isEnabled: false)
+    }
+
+    func setInputEQSettings(_ eqSettings: EQSettings, for deviceUID: String) {
+        settings.inputEQSettings[deviceUID] = eqSettings
+        scheduleSave()
+    }
+
+    /// The real microphone FineTune Mic is fed from.
+    var inputEQSourceUID: String? {
+        settings.inputEQSourceUID
+    }
+
+    func setInputEQSourceUID(_ uid: String?) {
+        guard settings.inputEQSourceUID != uid else { return }
+        settings.inputEQSourceUID = uid
+        scheduleSave()
+    }
+
     /// Hides an input device from the main view. Has no effect when the device is the current default.
     func hideInputDevice(uid: String) {
         settings.hiddenInputDeviceUIDs.insert(uid)
@@ -883,6 +913,7 @@ final class SettingsManager {
         settings.hiddenOutputDeviceUIDs.removeAll()
         settings.hiddenInputDeviceUIDs.removeAll()
         settings.outputToggleDeviceUIDs.removeAll()
+        settings.inputEQSettings.removeAll()
         settings.autoEQPreampEnabled = true
         settings.deviceAutoEQ.removeAll()
         settings.favoriteAutoEQProfiles.removeAll()

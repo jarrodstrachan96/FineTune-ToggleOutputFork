@@ -2,6 +2,8 @@
 
 <h3>FineTune</h3>
 
+> **This is the Toggle Output fork.** See [FORK.md](FORK.md) for its extra features (Toggle Output Device shortcut, input EQ with FineTune Mic, updates from this fork), how to build it and how to release it.
+
 Control the volume of every app independently, boost quiet ones up to 4x, route audio to different speakers, and shape your sound with EQ and headphone correction. Lives in your menu bar. Free and open-source.
 
 <a href="https://github.com/ronitsingh10/FineTune/releases/latest/download/FineTune.dmg"><img src="assets/download-badge.svg" alt="Download for macOS" height="48"/></a>

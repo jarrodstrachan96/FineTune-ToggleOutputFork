@@ -6,6 +6,8 @@ struct AudioTab: View {
     @Bindable var settings: SettingsManager
     @Bindable var audioEngine: AudioEngine
     @Bindable var deviceVolumeMonitor: DeviceVolumeMonitor
+    /// Input EQ (FineTune Mic); nil hides its section.
+    var inputEQRouter: InputEQRouter? = nil
 
     /// Memoized sorted output devices for the system-sounds picker.
     @State private var sortedOutputDevices: [AudioDevice] = []
@@ -27,6 +29,9 @@ struct AudioTab: View {
             VStack(alignment: .leading, spacing: 24) {
                 volumeSection
                 devicesSection
+                if let inputEQRouter {
+                    fineTuneMicSection(inputEQRouter)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 20)
@@ -135,5 +140,58 @@ struct AudioTab: View {
 
     private func updateSortedDevices() {
         sortedOutputDevices = audioEngine.prioritySortedOutputDevices
+    }
+
+    // MARK: - FineTune Mic
+
+    private func fineTuneMicSection(_ router: InputEQRouter) -> some View {
+        SettingsSection("Input EQ") {
+            SettingsRow(
+                "FineTune Mic",
+                description: fineTuneMicDescription(router.installState, isCapturing: router.isCapturing)
+            ) {
+                HStack(spacing: 8) {
+                    if router.isInstalling {
+                        ProgressView().controlSize(.small)
+                    }
+                    switch router.installState {
+                    case .installed:
+                        Button("Uninstall…") { Task { await router.uninstallDriver() } }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .disabled(router.isInstalling)
+                    case .updateAvailable, .notInstalled, .needsAudioRestart:
+                        Button(router.installState == .updateAvailable ? "Update" : "Install") {
+                            Task { await router.installDriver() }
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                        .disabled(router.isInstalling)
+                    case .unavailable:
+                        EmptyView()
+                    }
+                }
+            }
+            if let error = router.lastError {
+                SettingsRowDivider()
+                SettingsRow("Problem", description: error) {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                }
+            }
+        }
+    }
+
+    private func fineTuneMicDescription(_ state: FineTuneMicDriver.InstallState, isCapturing: Bool) -> String {
+        switch state {
+        case .installed, .updateAvailable:
+            let base = "Virtual microphone that carries each mic's EQ to other apps. Turn the EQ on from the slider icon next to a microphone in the menu's Input tab."
+            return isCapturing ? base + " In use now." : base
+        case .notInstalled:
+            return "Not installed. Installing adds a virtual microphone so the Input tab's EQ reaches other apps (needs your password; sound stops for a moment)."
+        case .needsAudioRestart:
+            return "Installed, but macOS audio hasn't loaded it yet. Install again to restart macOS audio."
+        case .unavailable:
+            return "This copy of FineTune was built without the FineTune Mic driver."
+        }
     }
 }

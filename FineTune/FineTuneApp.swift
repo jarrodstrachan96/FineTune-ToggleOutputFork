@@ -50,6 +50,7 @@ struct FineTuneApp: App {
     @State private var menuBarPopupController: MenuBarPopupController
     @State private var shortcutsRegistry: ShortcutsRegistry
     @State private var resolver: TargetAppResolver
+    @State private var inputEQRouter: InputEQRouter
     @StateObject private var updateManager = UpdateManager()
     @State private var showMenuBarExtra = true
 
@@ -70,7 +71,8 @@ struct FineTuneApp: App {
                 mediaKeyStatus: mediaKeyStatus,
                 mediaKeyMonitor: mediaKeyMonitor,
                 shortcutsRegistry: shortcutsRegistry,
-                updateManager: updateManager
+                updateManager: updateManager,
+                inputEQRouter: inputEQRouter
             )
         }
         FluidMenuBarExtra("FineTune", image: launchIconImage, isInserted: $showMenuBarExtra) {
@@ -92,7 +94,8 @@ struct FineTuneApp: App {
             mediaKeyStatus: mediaKeyStatus,
             popupVisibility: popupVisibility,
             hudController: hudController,
-            mediaKeyMonitor: mediaKeyMonitor
+            mediaKeyMonitor: mediaKeyMonitor,
+            inputEQRouter: inputEQRouter
         )
         .task {
             // Idempotent: subsequent task runs (popup re-open) are no-ops inside start().
@@ -111,6 +114,16 @@ struct FineTuneApp: App {
         let permission = AudioRecordingPermission()
         let engine = AudioEngine(permission: permission, settingsManager: settings, autoEQProfileManager: profileManager)
         _audioEngine = State(initialValue: engine)
+
+        // Input EQ (FineTune Mic). Started after the engine's own launch-time
+        // input-device handling has run.
+        let inputEQ = InputEQRouter(
+            settingsManager: settings,
+            deviceMonitor: engine.deviceMonitor,
+            volumeMonitor: engine.deviceVolumeMonitor as! DeviceVolumeMonitor
+        )
+        _inputEQRouter = State(initialValue: inputEQ)
+        DispatchQueue.main.async { [inputEQ] in inputEQ.start() }
 
         // Media keys / HUD services — instantiated at app scope so the tap
         // and HUD panel outlive popup open/close cycles.
@@ -249,8 +262,10 @@ struct FineTuneApp: App {
             forName: NSApplication.willTerminateNotification,
             object: nil,
             queue: .main
-        ) { [settings, monitor, accessibilityService, hud, coordinator] _ in
+        ) { [settings, monitor, accessibilityService, hud, coordinator, inputEQ] _ in
             MainActor.assumeIsolated {
+                // FineTune Mic is silent while FineTune isn't running: hand apps the real mic.
+                inputEQ.prepareForQuit()
                 coordinator.stop()
                 monitor.stop()
                 accessibilityService.stop()

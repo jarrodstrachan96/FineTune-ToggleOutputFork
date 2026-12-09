@@ -160,6 +160,9 @@ final class AudioDeviceMonitor: AudioDeviceProviding {
                 // etc.) pass through.
                 if deviceID.isAggregateDevice() && name.hasPrefix("FineTune-") { continue }
 
+                // FineTune Mic stands in for the real microphone; FineTune shows the real one.
+                if FineTuneMicDriver.isDriverDevice(uid: uid) { continue }
+
                 // Respect the driver's own opt-out. `kAudioDevicePropertyIsHidden` is
                 // how drivers signal "maintenance/utility device, don't show in
                 // pickers" — mirrors what Apple's System Settings does.

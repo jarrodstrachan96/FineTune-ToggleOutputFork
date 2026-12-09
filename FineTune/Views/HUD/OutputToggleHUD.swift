@@ -43,18 +43,21 @@ struct OutputToggleHUDView: View {
     }
 }
 
-/// Shows the Toggle Output Device pop-up at the bottom centre of the screen the
-/// pointer is on. It can't be clicked and doesn't take focus.
+/// Shows the Toggle Output Device pop-up at the bottom centre of every display,
+/// slightly see-through so it doesn't hide what's underneath. It can't be
+/// clicked and doesn't take focus.
 ///
-/// Every pop-up gets a new window, measured before its sizing options are cleared
-/// (a hosting view with no sizing options measures 0 × 0). Timers, not animation
-/// completion handlers, make it fully visible and close it.
+/// Every pop-up gets new windows (one per display), measured before their sizing
+/// options are cleared (a hosting view with no sizing options measures 0 × 0).
+/// Timers, not animation completion handlers, make them fully visible and close them.
 @MainActor
 final class OutputToggleHUD {
     /// Seconds the pop-up stays up (AVInputToggle's default).
     static let holdSeconds = 5.0
+    /// How opaque the pop-up is when fully shown; below 1 so screen content shows through.
+    static let opacity: CGFloat = 0.78
 
-    private var panel: NSPanel?
+    private var panels: [NSPanel] = []
     private var generation = 0
     private let fadeIn = 0.15, fadeOut = 0.3
 
@@ -87,43 +90,49 @@ final class OutputToggleHUD {
     func show(_ content: OutputToggleHUDContent) {
         generation += 1
         let current = generation
-        let wasShowing = panel != nil
+        let wasShowing = !panels.isEmpty
         dismiss()
 
-        let host = NSHostingView(rootView: OutputToggleHUDView(content: content))
-        let fitting = host.fittingSize   // must come before sizingOptions = [] (it's 0 × 0 after)
-        host.sizingOptions = []
+        // Measure once; every display gets the same size.
+        let fitting = NSHostingView(rootView: OutputToggleHUDView(content: content)).fittingSize
         let width = fitting.width.isFinite && fitting.width > 0 ? ceil(max(fitting.width, 250)) : 300
         let height = fitting.height.isFinite && fitting.height > 0 ? ceil(fitting.height) : 70
 
-        let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) }
-            ?? NSScreen.main ?? NSScreen.screens.first
-        let area = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        let frame = NSRect(x: round(area.midX - width / 2), y: round(area.minY + 90), width: width, height: height)
+        let screens = NSScreen.screens
+        let areas = screens.isEmpty ? [NSRect(x: 0, y: 0, width: 1440, height: 900)] : screens.map(\.visibleFrame)
+        let opacity = Self.opacity
+        panels = areas.map { area in
+            // A hosting view can only live in one window, so each display gets its own.
+            let host = NSHostingView(rootView: OutputToggleHUDView(content: content))
+            host.sizingOptions = []
+            let frame = NSRect(x: round(area.midX - width / 2), y: round(area.minY + 90), width: width, height: height)
+            return makePanel(frame: frame, host: host)
+        }
 
-        let panel = makePanel(frame: frame, host: host)
-        self.panel = panel
-        // Straight swap if one was already up, so a quick second press doesn't flicker
-        panel.alphaValue = wasShowing ? 1 : 0
-        panel.orderFrontRegardless()
+        for panel in panels {
+            // Straight swap if one was already up, so a quick second press doesn't flicker
+            panel.alphaValue = wasShowing ? opacity : 0
+            panel.orderFrontRegardless()
+        }
         if !wasShowing {
+            let shown = panels
             NSAnimationContext.runAnimationGroup { ctx in
                 ctx.duration = fadeIn
-                panel.animator().alphaValue = 1
+                for panel in shown { panel.animator().alphaValue = opacity }
             }
         }
 
         let hold = Self.holdSeconds
         after(fadeIn + 0.1) { [weak self] in
-            guard self?.generation == current else { return }
-            panel.alphaValue = 1
+            guard let self, self.generation == current else { return }
+            for panel in self.panels { panel.alphaValue = opacity }
         }
         after(hold) { [weak self] in
             guard let self, self.generation == current else { return }
+            let shown = self.panels
             NSAnimationContext.runAnimationGroup { ctx in
                 ctx.duration = self.fadeOut
-                panel.animator().alphaValue = 0
+                for panel in shown { panel.animator().alphaValue = 0 }
             }
         }
         after(hold + fadeOut + 0.1) { [weak self] in
@@ -133,9 +142,11 @@ final class OutputToggleHUD {
     }
 
     private func dismiss() {
-        panel?.orderOut(nil)
-        panel?.close()
-        panel = nil
+        for panel in panels {
+            panel.orderOut(nil)
+            panel.close()
+        }
+        panels = []
     }
 
     private func after(_ seconds: Double, _ work: @escaping @MainActor () -> Void) {

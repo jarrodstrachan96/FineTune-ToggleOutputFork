@@ -13,6 +13,14 @@ struct InputDeviceRow: View {
     let onMuteToggle: () -> Void
     let isFocused: Bool
     let iconOverrideSymbol: String?
+    /// The input EQ panel under this row is open.
+    let isEQExpanded: Bool
+    /// The EQ is switched on for this microphone.
+    let isEQOn: Bool
+    /// Opens/closes the input EQ panel. Nil hides the EQ button.
+    let onEQToggle: (() -> Void)?
+
+    @State private var isEQButtonHovered = false
 
     @State private var sliderValue: Double
     @State private var isEditing = false
@@ -49,7 +57,10 @@ struct InputDeviceRow: View {
         onVolumeChange: @escaping (Float) -> Void,
         onMuteToggle: @escaping () -> Void,
         isFocused: Bool = false,
-        iconOverrideSymbol: String? = nil
+        iconOverrideSymbol: String? = nil,
+        isEQExpanded: Bool = false,
+        isEQOn: Bool = false,
+        onEQToggle: (() -> Void)? = nil
     ) {
         self.device = device
         self.isDefault = isDefault
@@ -60,6 +71,9 @@ struct InputDeviceRow: View {
         self.onMuteToggle = onMuteToggle
         self.isFocused = isFocused
         self.iconOverrideSymbol = iconOverrideSymbol
+        self.isEQExpanded = isEQExpanded
+        self.isEQOn = isEQOn
+        self.onEQToggle = onEQToggle
         self._sliderValue = State(initialValue: Double(volume))
     }
 
@@ -141,8 +155,47 @@ struct InputDeviceRow: View {
                 range: 0...100,
                 isRowFocused: isFocused
             )
+
+            if let onEQToggle {
+                eqButton(action: onEQToggle)
+            }
         }
         .frame(height: DesignTokens.Dimensions.rowContentHeight)
+    }
+
+    // MARK: - EQ Button
+
+    private var eqButtonColor: Color {
+        if isEQExpanded || isEQOn { return DesignTokens.Colors.accentPrimary }
+        return isEQButtonHovered ? DesignTokens.Colors.interactiveHover : DesignTokens.Colors.interactiveDefault
+    }
+
+    /// Opens the input EQ, matching the app rows' EQ button. Tinted while the EQ is on.
+    private func eqButton(action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            ZStack {
+                Image(systemName: "slider.vertical.3")
+                    .opacity(isEQExpanded ? 0 : 1)
+                    .rotationEffect(.degrees(isEQExpanded ? 90 : 0))
+                Image(systemName: "xmark")
+                    .opacity(isEQExpanded ? 1 : 0)
+                    .rotationEffect(.degrees(isEQExpanded ? 0 : -90))
+            }
+            .font(.system(size: 12))
+            .symbolRenderingMode(.hierarchical)
+            .foregroundStyle(eqButtonColor)
+            .frame(
+                minWidth: DesignTokens.Dimensions.minTouchTarget,
+                minHeight: DesignTokens.Dimensions.minTouchTarget
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isEQExpanded ? "Close Microphone Equalizer" : "Microphone Equalizer")
+        .help(isEQExpanded ? "Close Microphone Equalizer" : (isEQOn ? "Microphone Equalizer (on)" : "Microphone Equalizer"))
+        .onHover { isEQButtonHovered = $0 }
+        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isEQExpanded)
+        .animation(DesignTokens.Animation.hover, value: isEQButtonHovered)
     }
 }
 
