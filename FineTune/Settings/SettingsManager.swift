@@ -89,6 +89,9 @@ final class SettingsManager {
     private var settings: Settings
     private var saveTask: Task<Void, Never>?
     private let settingsURL: URL
+    /// Only the app's own settings register it as a login item; a SettingsManager
+    /// on another folder (tests) leaves the system's login items alone.
+    private let managesLoginItem: Bool
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "FinerTune", category: "SettingsManager")
 
     struct Settings: Codable {
@@ -205,6 +208,7 @@ final class SettingsManager {
     init(directory: URL? = nil) {
         let baseDir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!.appendingPathComponent("FinerTune")
         self.settingsURL = baseDir.appendingPathComponent("settings.json")
+        self.managesLoginItem = directory == nil
         self.settings = Settings()
         loadFromDisk()
     }
@@ -865,6 +869,7 @@ final class SettingsManager {
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {
+        guard managesLoginItem else { return }
         do {
             if enabled {
                 try SMAppService.mainApp.register()
@@ -922,7 +927,7 @@ final class SettingsManager {
         settings.userEQPresets.removeAll()
 
         // Also unregister from launch at login
-        try? SMAppService.mainApp.unregister()
+        if managesLoginItem { try? SMAppService.mainApp.unregister() }
 
         scheduleSave()
         logger.info("Reset all settings to defaults")

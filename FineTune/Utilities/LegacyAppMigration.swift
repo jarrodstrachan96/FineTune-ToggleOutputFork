@@ -1,5 +1,6 @@
 // FineTune/Utilities/LegacyAppMigration.swift
 import Foundation
+import ServiceManagement
 import os
 
 /// FinerTune was called FineTune (bundle ID com.finetuneapp.FineTune) until 1.9.0.2.
@@ -13,15 +14,37 @@ enum LegacyAppMigration {
     private static let doneKey = "migratedFromFineTune"
     private static let logger = Logger(subsystem: "com.finetuneapp.FinerTune", category: "LegacyAppMigration")
 
+    /// True when this process is Xcode's test host: it shares the app's bundle ID,
+    /// settings and login item, so the one-time steps below must not run in it.
+    static var isTestHost: Bool {
+        ProcessInfo.processInfo.environment.keys.contains { $0.hasPrefix("XCTest") }
+    }
+
     /// Run before anything reads settings or UserDefaults.
     static func runIfNeeded(
         defaults: UserDefaults = .standard,
         supportDirectory: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
     ) {
-        guard !defaults.bool(forKey: doneKey) else { return }
+        guard !isTestHost, !defaults.bool(forKey: doneKey) else { return }
         copySupportFolder(in: supportDirectory)
         copyDefaults(into: defaults)
         defaults.set(true, forKey: doneKey)
+    }
+
+    /// Login items are registered per app, so FineTune's "Launch at login" doesn't
+    /// carry over with its settings. Once, if the copied setting is on, register
+    /// FinerTune too. (The old app stays registered until it's deleted.)
+    static func registerLoginItemIfNeeded(wanted: Bool, defaults: UserDefaults = .standard) {
+        let key = "loginItemCarriedOver"
+        guard !isTestHost, !defaults.bool(forKey: key) else { return }
+        defaults.set(true, forKey: key)
+        guard wanted, SMAppService.mainApp.status != .enabled else { return }
+        do {
+            try SMAppService.mainApp.register()
+            logger.info("Registered FinerTune to launch at login, as FineTune was")
+        } catch {
+            logger.error("Couldn't register FinerTune to launch at login: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     static func copySupportFolder(in supportDirectory: URL) {

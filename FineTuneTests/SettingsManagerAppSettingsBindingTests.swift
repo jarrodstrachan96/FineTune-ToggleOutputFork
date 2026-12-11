@@ -1,14 +1,20 @@
 // FineTuneTests/SettingsManagerAppSettingsBindingTests.swift
+import Foundation
 import Testing
 @testable import FineTune
 
 @MainActor
 @Suite("SettingsManager.appSettings — direct binding setter")
 struct SettingsManagerAppSettingsBindingTests {
+    /// A throwaway folder, so these tests never touch the app's real settings.
+    private static func makeManager() -> SettingsManager {
+        SettingsManager(directory: FileManager.default.temporaryDirectory
+            .appendingPathComponent("SettingsManagerAppSettingsBindingTests-\(UUID().uuidString)"))
+    }
 
     @Test("Direct assignment to appSettings persists the new value")
     func directAssignmentPersists() async {
-        let manager = SettingsManager()
+        let manager = Self.makeManager()
         var newSettings = manager.appSettings
         newSettings.defaultNewAppVolume = 0.42
         newSettings.lockInputDevice = true
@@ -21,7 +27,7 @@ struct SettingsManagerAppSettingsBindingTests {
 
     @Test("Direct assignment forwards launch-at-login change to LaunchAtLoginService")
     func directAssignmentForwardsLaunchAtLogin() async {
-        let manager = SettingsManager()
+        let manager = Self.makeManager()
         var newSettings = manager.appSettings
         let original = newSettings.launchAtLogin
         newSettings.launchAtLogin = !original
@@ -37,8 +43,8 @@ struct SettingsManagerAppSettingsBindingTests {
 
     @Test("Direct assignment is equivalent to updateAppSettings for the same input")
     func directAssignmentEquivalentToUpdate() async {
-        let managerA = SettingsManager()
-        let managerB = SettingsManager()
+        let managerA = Self.makeManager()
+        let managerB = Self.makeManager()
 
         var modified = managerA.appSettings
         modified.defaultNewAppVolume = 0.7
